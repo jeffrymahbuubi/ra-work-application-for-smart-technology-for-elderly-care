@@ -6,14 +6,27 @@
 
 ## UI-Flow
 
-**進度：待小組完成。** 使用者流程圖會一步步呈現督導怎麼操作，以及每次操作後畫面會顯示什麼。
+督導在同一頁填寫虛構個案資料並查看結果。若填寫姓名、發生日期或時間，結果區也會顯示這些資料。
 
-- [ ] **畫出流程圖草稿。** 在 Codex 或 Claude Code 開啟小組資料夾，將下方提示詞貼到對話框。
-
-   > 請閱讀 `README.md` 裡的範例個案，先畫一版使用者流程圖，呈現居家服務督導如何開啟應用程式、輸入虛構個案資料、查看檢視優先順序，以及看到結果和原因。也請畫出資料缺漏時會發生什麼。
-
-- [ ] **用範例個案走查。** 用下方的虛構個案確認綠燈、黃燈、紅燈及資料不完整四種結果。特別確認有優先檢視請求時，即使另一個欄位留白，仍會顯示紅燈。
-- [ ] **取得全組共識並補上流程圖。** 全組確認後，將流程圖或連結放在本節，再對照現有介面草稿，確認每項操作和結果都有對應的畫面。
+```mermaid
+flowchart TD
+    Open["開啟 index.html<br/>檢視結果顯示「尚未檢查」"] --> Form["填寫虛構個案資料<br/>兩個判斷欄位可選是、否或留白"]
+    Form --> Submit["按下「查看優先順序」"]
+    Submit --> Review{"是否請督導優先檢視？"}
+    Review -->|是，即使近期變化欄留白| Red["紅燈 · 優先檢視<br/>已請督導優先檢視"]
+    Review -->|否或留白| Missing{"兩個判斷欄位是否有留白？"}
+    Missing -->|有| Incomplete["資料不完整 · 待補資料<br/>畫面指出缺少的欄位"]
+    Missing -->|沒有| Change{"是否通報近期變化？"}
+    Change -->|是| Yellow["黃燈 · 持續觀察<br/>已通報近期變化"]
+    Change -->|否| Green["綠燈 · 例行檢視<br/>未通報近期變化，也未請督導優先檢視"]
+    Red --> Result["在同頁查看結果與原因"]
+    Incomplete --> Result
+    Yellow --> Result
+    Green --> Result
+    Result -->|核對結果| Followup["督導決定如何追蹤"]
+    Result -->|補填或修改欄位| Recheck["畫面顯示「待重新檢查」"]
+    Recheck --> Submit
+```
 
 ## 督導會看到什麼
 
@@ -69,14 +82,9 @@ The first group chose **Technology 2** from its older adult care proposal. The p
 
 ### UI-Flow (English)
 
-**Status: To do.** A UI flow shows what the supervisor does and what the app displays after each action.
+Open `index.html`, enter a fictional case, and select **Check priority** (查看優先順序). A prompt review request shows **Red**, even if the recent change field is blank. Otherwise, a blank field shows **Incomplete** and the result names the missing fields. With both fields filled, a reported change shows **Yellow** and no reported change shows **Green**.
 
-- [ ] **Draft the flow diagram.** Open the group folder in Codex or Claude Code and paste this prompt into chat.
-
-   > Read the sample cases in `README.md`. Draft a user flow diagram that shows how a home care supervisor opens the app, enters a fictional case, checks its review priority, and sees the result and reason. Show what happens when information is missing.
-
-- [ ] **Walk through the sample cases.** Check green, yellow, red, and incomplete outcomes using the fictional cases below. Confirm that a prompt review request shows red even when the other field is blank.
-- [ ] **Agree on the flow and add it here.** Once the group approves the diagram, add it or link to it in this section. Compare it with the existing interface drafts and check that every action and result has a place on the screen.
+The result and reason appear on the same page. If you fill in or edit a field after checking, the page asks you to check again. See the [UI flow diagram](#ui-flow).
 
 ### What the supervisor sees
 
