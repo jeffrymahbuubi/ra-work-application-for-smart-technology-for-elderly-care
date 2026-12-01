@@ -48,9 +48,15 @@ Start with a single browser page and two fictional inputs. Use rules that produc
 
 As a group, decide which information a supervisor needs to understand each result and what an AI-assisted version would have to explain before you could compare it with the rules.
 
+## Check or publish your changes
+
+1. In Codex, open your local copy of the group's Git repository. Check that your branch has the [PR skill file](.agents/skills/elderly-care-pr/SKILL.md). Open `index.html` in a browser and repeat the sample cases affected by your change.
+2. In Codex chat, type `$elderly-care-pr`. Codex will report whether a pull request (PR) is needed to ask the group to review your changes, or point you to an existing PR.
+3. To upload the intended changes, type `$elderly-care-pr push`. You need write access to the group's GitHub repository. Codex will push a review branch and report the result. If it recommends a PR, ask separately to open one.
+
 ## UI design prompt used in class
 
-> @ra-20261117-first-group/ The group decide to move on with applicaiton 2 as stated in readme.md we want to createa a UI first, use [@Website Design](plugin://website-design@openai-curated-remote) to propose 3 design.
+> @elderly-care/ The group decide to move on with applicaiton 2 as stated in readme.md we want to createa a UI first, use [@Website Design](plugin://website-design@openai-curated-remote) to propose 3 design.
 >
 > Additionally put on README.md this prompt I used both in english and chinese
 
@@ -104,8 +110,14 @@ As a group, decide which information a supervisor needs to understand each resul
 
 請全組討論督導需要哪些資訊才能理解每項結果，以及 AI 輔助版本需要解釋哪些判斷依據，才能和規則版本比較。
 
+### 檢查或發布修改
+
+1. 在 Codex 開啟本機的小組 Git 專案資料夾，確認目前分支有 [PR 技能檔案](.agents/skills/elderly-care-pr/SKILL.md)。用瀏覽器開啟 `index.html`，重新測試受這次修改影響的範例。
+2. 在 Codex 對話框輸入 `$elderly-care-pr`。Codex 會告訴你是否需要開拉取請求（PR）請同學審查修改，或提供現有 PR 的連結。
+3. 要上傳這次的修改時，輸入 `$elderly-care-pr push`。你需要有小組 GitHub 儲存庫的寫入權限。Codex 會推送到供同學審查的分支並回報結果。如果建議開 PR，請另外提出。
+
 ### 課堂使用的介面設計提示詞
 
-> @ra-20261117-first-group/ 我們小組決定繼續做 README.md 裡的應用二（技術二）。我們想先設計使用者介面，請用 [@Website Design](plugin://website-design@openai-curated-remote) 提出三種設計方案。
+> @elderly-care/ 我們小組決定繼續做 README.md 裡的應用二（技術二）。我們想先設計使用者介面，請用 [@Website Design](plugin://website-design@openai-curated-remote) 提出三種設計方案。
 >
 > 另外，請把我這次使用的提示詞以英文和繁體中文放進 README.md。
