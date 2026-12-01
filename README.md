@@ -6,51 +6,36 @@
 
 ## UI-Flow
 
-督導在同一頁填寫虛構個案資料並查看結果。若填寫姓名、發生日期或時間，結果區也會顯示這些資料。
+開啟 [個案檢視台](index.html)，先新增虛構個案，再選擇個案新增事件。點選個案姓名可查看建檔資料、服務項目與近期事件。
 
 ```mermaid
 flowchart TD
-    Open["開啟 index.html<br/>檢視結果顯示「尚未檢查」"] --> Form["填寫虛構個案資料<br/>兩個判斷欄位可選是、否或留白"]
-    Form --> Submit["按下「查看優先順序」"]
-    Submit --> Review{"是否請督導優先檢視？"}
-    Review -->|是，即使近期變化欄留白| Red["紅燈 · 優先檢視<br/>已請督導優先檢視"]
-    Review -->|否或留白| Missing{"兩個判斷欄位是否有留白？"}
-    Missing -->|有| Incomplete["資料不完整 · 待補資料<br/>畫面指出缺少的欄位"]
-    Missing -->|沒有| Change{"是否通報近期變化？"}
-    Change -->|是| Yellow["黃燈 · 持續觀察<br/>已通報近期變化"]
-    Change -->|否| Green["綠燈 · 例行檢視<br/>未通報近期變化，也未請督導優先檢視"]
-    Red --> Result["在同頁查看結果與原因"]
-    Incomplete --> Result
-    Yellow --> Result
-    Green --> Result
-    Result -->|核對結果| Followup["督導決定如何追蹤"]
-    Result -->|補填或修改欄位| Recheck["畫面顯示「待重新檢查」"]
-    Recheck --> Submit
+    Ward["個案檢視台"] --> Case["新增虛構個案"]
+    Case --> Ward
+    Ward --> Event["選擇個案並新增事件"]
+    Event --> Detail["查看個案資料、服務與近期紀錄"]
+    Ward --> Detail
+    Detail --> Event
 ```
 
 ## 督導會看到什麼
 
 | 指標 | 意義 |
 | --- | --- |
-| 綠燈（例行檢視） | 目前資料顯示個案狀況相對穩定。 |
-| 黃燈（持續觀察） | 已通報的變化需要持續追蹤。 |
-| 紅燈（優先檢視） | 需要由督導優先檢視。 |
-| 資料不完整（待補資料） | 缺少判斷優先順序所需的資料。 |
+| 綠燈（例行檢視） | 最新事件未通報近期變化，也未請督導優先檢視。 |
+| 黃燈（持續觀察） | 最新事件已通報近期變化。 |
+| 紅燈（優先檢視） | 最新事件已請督導優先檢視。 |
+| 資料不完整（待補資料） | 最新事件缺少判斷資料，或尚無事件。 |
 
-每項結果會用簡單的文字說明原因。督導會核對相關資料，再決定如何追蹤。本課堂原型使用虛構個案示範檢視的優先順序。臨床決策須由專業人員判斷，緊急狀況依既有通報與應變流程處理。
+燈號依發生時間最新的事件判斷。先處理督導優先檢視請求，即使近期變化欄留白也顯示紅燈。其餘情況下，若任一判斷欄位空白則顯示資料不完整。急迫性另外記錄，不影響課堂燈號規則。
 
-## 第一版課堂原型
+## 試用三個介面
 
-用瀏覽器開啟 [index.html](index.html) 試用個案檢視台。在兩個選單填寫虛構個案資料，再按下**查看優先順序**。
+1. 用瀏覽器開啟 [index.html](index.html)。選擇「新增個案」，填寫虛構資料、勾選疾病及服務項目，並可繪製家系圖，按「儲存個案」。
+2. 選擇「新增事件」，從清單選取個案，輸入事件、生命徵象、紀錄人員與職類。可拍照或選取照片，按「儲存事件」。
+3. 在個案檢視台選擇姓名，檢查服務項目、近期紀錄、記錄者、生命徵象、照片與燈號。重新整理頁面後確認資料仍在。
 
-先做一個可開啟的網頁，用兩個欄位輸入虛構個案的資訊。相同的輸入應得到相同的結果，這樣全組就能逐一核對。之後可以試做 AI 輔助版本，比較兩個版本在哪些情況下會得出不同結果。
-
-1. 在 Codex 或 Claude Code 開啟這個資料夾，將下方提示詞貼到對話框。
-
-   > 請先閱讀 `AGENTS.md` 和 `README.md` 的範例個案。建立一個可直接用瀏覽器開啟的 `index.html`。加入「是否通報近期變化」和「是否請督導優先檢視」兩個欄位，每欄可選空白、是或否。加入「查看優先順序」按鈕。依序判斷，遇到第一個符合的條件就顯示結果。若已請督導優先檢視，顯示紅燈。若任一欄空白，顯示資料不完整。若已通報近期變化，顯示黃燈。其餘情況顯示綠燈。用文字和顏色呈現結果，並用一句話解釋原因。請使用虛構資料，並告訴我怎麼開啟並試用網頁。
-
-2. 用瀏覽器開啟產生的 `index.html`。依序輸入每筆範例，按下**查看優先順序**，再對照表格確認結果與原因。
-3. 根據試用結果，請 AI 助手做一項改進。例如，如果「資料不完整」的訊息太籠統，就請它指出缺少哪個欄位。改完後，再用同一筆留白的範例測試一次。
+用下列虛構資料檢查燈號和原因。
 
 | 是否通報近期變化 | 是否請督導優先檢視 | 預期結果與原因 |
 | --- | --- | --- |
@@ -60,7 +45,7 @@ flowchart TD
 | 空白 | 否 | 資料不完整（未填寫「是否通報近期變化」。） |
 | 空白 | 是 | 紅燈（優先處理督導檢視的請求。） |
 
-請全組討論督導需要哪些資訊才能理解每項結果，以及 AI 輔助版本需要解釋哪些判斷依據，才能和規則版本比較。
+此課堂原型將資料、家系圖及照片儲存在使用的瀏覽器中。清除瀏覽器資料會移除紀錄，儲存空間也有限，請使用虛構個案。臨床決策須由專業人員判斷，緊急狀況依既有通報與應變流程處理。
 
 ## 檢查或發布修改
 
@@ -82,43 +67,25 @@ The first group chose **Technology 2** from its older adult care proposal. The p
 
 ### UI-Flow (English)
 
-Open `index.html`, enter a fictional case, and select **Check priority** (查看優先順序). A prompt review request shows **Red**, even if the recent change field is blank. Otherwise, a blank field shows **Incomplete** and the result names the missing fields. With both fields filled, a reported change shows **Yellow** and no reported change shows **Green**.
+Open [Review Desk](index.html), add a fictional case, then select that case when recording an incident. Select the person's name in the virtual ward to see their services, records, authors and vital signs.
 
-The result and reason appear on the same page. If you fill in or edit a field after checking, the page asks you to check again. See the [UI flow diagram](#ui-flow).
+The latest incident by occurrence time determines the indicator. A prompt review request shows red even when the recent change field is blank. Otherwise, missing classification information shows incomplete, a reported change shows yellow, and neither condition shows green. Urgency is recorded separately.
 
-### What the supervisor sees
+### Try the classroom prototype
 
-| Indicator | Meaning |
-| --- | --- |
-| Green · Routine review | The available information suggests the case is relatively stable. |
-| Yellow · Monitor | A reported change needs continued monitoring. |
-| Red · Review promptly | The case needs priority review by a supervisor. |
-| Incomplete · Needs information | Some information needed to classify the case is missing. |
+1. Open [index.html](index.html) and choose 新增個案 (Add case). Enter fictional case details, select diagnoses and services, and optionally draw a genogram.
+2. Choose 新增事件 (Add incident), select the case, and enter the event, vital signs and recorder. A photo can be captured or selected.
+3. Select the case on the review desk to check its services, records, recorder, vital signs, photo and indicator. Reload to confirm the data remains.
 
-Each result shows the reason in plain language. The supervisor checks the underlying information and decides what follow-up is needed. This classroom prototype uses fictional cases to demonstrate review priority. Clinical decisions require professional judgment, and emergencies follow established response procedures.
+The fictional information, genogram and photos are stored in the current browser. Clearing browser data removes them and storage space is limited. The indicators are classroom examples for supervisor review.
 
-### First classroom prototype
-
-Open [index.html](index.html) in a browser to try Review Desk. Use the two menus and select **查看優先順序** to check the review priority.
-
-Start with a single browser page and two fictional inputs. Use rules that produce the same result for the same inputs so the group can check every result by hand. Later, students can compare an AI-assisted approach against this version and look at where their results differ.
-
-1. Open this folder in Codex or Claude Code. Paste the prompt below into the chat.
-
-   > Read `AGENTS.md` and the sample cases in `README.md`. Create a single `index.html` file that opens directly in a browser. Add two fields, “Recent change reported” and “Prompt supervisor review requested,” each with a blank, Yes, and No option. Add a “Check priority” button. Apply the first matching rule in this order. If prompt review is requested, show Red. If either field is blank, show Incomplete. If a recent change was reported, show Yellow. Otherwise, show Green. Show the result as text as well as color, with one sentence explaining the result. Use fictional data and tell me how to open and try the page.
-
-2. Open the generated `index.html` in a browser. Enter each sample case, click **Check priority**, and compare the result and explanation with the table.
-3. Ask the agent for one improvement based on what you observe. For example, if the Incomplete message is too vague, ask it to name the missing field. Then repeat the case with that field blank.
-
-| Recent change reported | Prompt supervisor review requested | Expected result and reason |
+| Recent change reported | Prompt supervisor review requested | Expected result |
 | --- | --- | --- |
-| No | No | Green · Neither a recent change nor a prompt review was reported. |
-| Yes | No | Yellow · A recent change was reported. |
-| No | Yes | Red · Prompt supervisor review was requested. |
-| Blank | No | Incomplete · The recent change field is missing. |
-| Blank | Yes | Red · The request for prompt review takes priority. |
-
-As a group, decide which information a supervisor needs to understand each result and what an AI-assisted version would have to explain before you could compare it with the rules.
+| No | No | Green · Routine review |
+| Yes | No | Yellow · Monitor |
+| No | Yes | Red · Review promptly |
+| Blank | No | Incomplete · Needs information |
+| Blank | Yes | Red · Review promptly |
 
 ### Check or publish your changes
 

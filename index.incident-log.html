@@ -1,75 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home care incident log</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #f4f6f4; color: #182d27; font: 1rem/1.5 system-ui, sans-serif; }
-    main { max-width: 48rem; margin: 3rem auto; padding: 0 1rem; }
-    form, article { padding: 1.25rem; background: white; border: 1px solid #cbd7d0; border-radius: .75rem; }
-    form { display: grid; gap: 1rem; }
-    label { display: grid; gap: .25rem; font-weight: 600; }
-    input, textarea, button { font: inherit; padding: .55rem .75rem; border: 1px solid #667e73; border-radius: .35rem; }
-    textarea { min-height: 5rem; resize: vertical; }
-    button { justify-self: start; background: #215848; color: white; cursor: pointer; }
-    article { margin-bottom: .75rem; }
-    article h3 { margin: 0; }
-    .status { font-weight: 700; }
-    .note { white-space: pre-wrap; overflow-wrap: anywhere; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新增事件｜居家照護</title>
+<meta http-equiv="refresh" content="0; url=index.html#new-event">
 </head>
-<body>
-  <main>
-    <h1>Home care incident log</h1>
-    <p>Use fictional cases for this exercise. Reloading clears the log.</p>
-    <form id="incident-form">
-      <label>Case <input name="case" value="Case A" required></label>
-      <label>Date <input type="date" name="date" value="2026-11-17" required></label>
-      <label>Category <input name="category" value="Home safety" required></label>
-      <label>Note <textarea name="note" required>Loose rug by the front door.</textarea></label>
-      <button type="submit">Add incident</button>
-    </form>
-    <section aria-labelledby="log-heading">
-      <h2 id="log-heading">Incidents</h2>
-      <p id="empty">No incidents recorded.</p>
-      <div id="incidents" aria-live="polite"></div>
-    </section>
-  </main>
-  <script>
-    const form = document.querySelector('#incident-form');
-    const incidents = document.querySelector('#incidents');
-    const empty = document.querySelector('#empty');
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const fields = new FormData(form);
-      const report = document.createElement('article');
-      const heading = document.createElement('h3');
-      heading.textContent = fields.get('case');
-      const details = document.createElement('p');
-      details.textContent = fields.get('date') + ' · ' + fields.get('category');
-      const note = document.createElement('p');
-      note.className = 'note';
-      note.textContent = fields.get('note');
-      const status = document.createElement('p');
-      status.className = 'status';
-      status.textContent = 'Needs follow-up';
-      const review = document.createElement('button');
-      review.type = 'button';
-      review.textContent = 'Mark reviewed';
-      review.addEventListener('click', () => {
-        status.textContent = 'Reviewed';
-        status.tabIndex = -1;
-        status.focus();
-        review.remove();
-      });
-
-      report.append(heading, details, note, status, review);
-      empty.hidden = true;
-      incidents.append(report);
-    });
-  </script>
-</body>
+<body><p>前往<a href="index.html#new-event">新增事件</a>。</p></body>
 </html>
