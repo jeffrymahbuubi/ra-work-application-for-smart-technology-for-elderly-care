@@ -81,16 +81,18 @@
 
     label { display: block; margin-block-end: 0.375rem; font-weight: 650; }
 
-    select, button { min-height: 3rem; font: inherit; border-radius: 8px; }
+    input, select, button { min-height: 3rem; font: inherit; border-radius: 8px; }
 
-    select {
+    input, select {
       width: 100%;
-      padding: 0.5rem 2.5rem 0.5rem 0.875rem;
-      appearance: none;
+      min-width: 0;
+      padding: 0.5rem 0.875rem;
       border: 1px solid var(--input-border);
       background: var(--surface);
       color: var(--text);
     }
+
+    select { padding-inline-end: 2.5rem; appearance: none; }
 
     .select-wrap { position: relative; }
 
@@ -203,6 +205,21 @@
         <h2 id="case-heading">個案資訊</h2>
         <form id="case-form">
           <div class="field">
+            <label for="case-name">個案姓名</label>
+            <input id="case-name" type="text" placeholder="請輸入虛構姓名">
+          </div>
+
+          <div class="field">
+            <label for="incident-date">發生日期</label>
+            <input id="incident-date" type="date">
+          </div>
+
+          <div class="field">
+            <label for="incident-time">發生時間</label>
+            <input id="incident-time" type="time">
+          </div>
+
+          <div class="field">
             <label for="recent-change">是否通報近期變化</label>
             <div class="select-wrap">
               <select id="recent-change">
@@ -233,6 +250,7 @@
         <h2 id="review-heading">檢視結果</h2>
         <div class="result" id="result" role="status" aria-atomic="true">
           <h3 id="status-title">尚未檢查</h3>
+          <p id="case-summary" hidden></p>
           <p id="status-reason">選擇個案資訊後，按下「查看優先順序」。</p>
         </div>
         <ul class="legend" aria-label="結果圖例">
@@ -249,10 +267,14 @@
 
   <script>
     const form = document.querySelector("#case-form");
+    const caseName = document.querySelector("#case-name");
+    const incidentDate = document.querySelector("#incident-date");
+    const incidentTime = document.querySelector("#incident-time");
     const recentChange = document.querySelector("#recent-change");
     const promptReview = document.querySelector("#prompt-review");
     const result = document.querySelector("#result");
     const statusTitle = document.querySelector("#status-title");
+    const caseSummary = document.querySelector("#case-summary");
     const statusReason = document.querySelector("#status-reason");
 
     function checkPriority(change, review) {
@@ -295,8 +317,12 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const priority = checkPriority(recentChange.value, promptReview.value);
+      const summary = [caseName.value.trim(), incidentDate.value, incidentTime.value]
+        .filter(Boolean).join(" · ");
       result.dataset.status = priority.status;
       statusTitle.textContent = priority.title;
+      caseSummary.textContent = summary;
+      caseSummary.hidden = summary === "";
       statusReason.textContent = priority.reason;
     });
 
@@ -305,6 +331,7 @@
 
       delete result.dataset.status;
       statusTitle.textContent = "待重新檢查";
+      caseSummary.hidden = true;
       statusReason.textContent = "個案資訊已更新。請再按一次「查看優先順序」。";
     });
   </script>
