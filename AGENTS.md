@@ -19,8 +19,8 @@ This repository is for the Tuesday vibe-coding class. Students are building **Te
 
 ## Student Git workflow
 
-- After testing changes, open this group's local Git checkout in Codex and type `$elderly-care-pr` in chat to check whether a pull request (PR) is needed or already open.
-- When ready to publish, type `$elderly-care-pr push`. The [skill](.agents/skills/elderly-care-pr/SKILL.md) checks the intended files, commits changes as needed, and pushes a review branch. Opening a PR is a separate request.
+- After testing, open the group's local Git checkout in Codex on `main`. When ready to publish, type `$elderly-care-pr` in chat. The [skill](.agents/skills/elderly-care-pr/SKILL.md) checks the intended changes, commits them as needed, and pushes directly to GitHub's `main`.
+- To preview the changes and check for publishing restrictions, type `$elderly-care-pr check`.
 - Use the group's GitHub repository as `origin` and a GitHub account with write access for pushing. Keep real case data and the original submission local.
 
 ## 第一組專題操作指引
@@ -44,6 +44,6 @@ This repository is for the Tuesday vibe-coding class. Students are building **Te
 
 ### 學生的 Git 操作流程
 
-- 測試修改後，在 Codex 開啟本機的小組 Git 專案資料夾，在對話框輸入 `$elderly-care-pr`，確認是否需要開拉取請求（PR），或是否已有 PR。
-- 準備好發布時，輸入 `$elderly-care-pr push`。[技能](.agents/skills/elderly-care-pr/SKILL.md) 會確認要發布的檔案，視需要建立提交，再推送到供同學審查的分支。若要開 PR，請另外提出。
+- 測試後，在 Codex 開啟本機的小組 Git 專案資料夾，確認目前分支是 `main`。準備好發布時，在對話框輸入 `$elderly-care-pr`。[技能](.agents/skills/elderly-care-pr/SKILL.md) 會檢查這次要發布的修改、視需要建立提交，再推送到 GitHub 的 `main`。
+- 如果只想預覽將發布的內容及確認是否有推送限制，請輸入 `$elderly-care-pr check`。
 - 確認 `origin` 指向小組的 GitHub 儲存庫，推送時使用有寫入權限的 GitHub 帳號。真實個案資料及原始作業請留在本機。
