@@ -21,6 +21,16 @@ In Codex, select the listed model when spawning the subagent. In Claude Code, us
 
 在 Codex 啟動子代理時，請選用表中的模型。在 Claude Code，請使用表中的專案子代理，由設定檔指定模型。若無法使用指定的模式、代理或模型，請說明原因，並先詢問是否可以改用其他流程或模型。
 
+## App development
+
+- Keep all app development code, images, and other app assets inside this repository's `src/` directory.
+
+## Development philosophy
+
+- Prefer simple solutions over clever ones.
+- Write code that is clear and self-explanatory.
+- Build with the long term in mind.
+
 ## Build in small steps
 
 - Read [README.md](README.md) for the current scope, sample cases, and expected results. Make the smallest change the student can open and try.
@@ -45,6 +55,16 @@ In Codex, select the listed model when spawning the subagent. In Claude Code, us
 [English](#first-group-project-instructions)
 
 這是週二 vibe-coding 課程的專題儲存庫。學生要製作**技術二：AI 高齡者風險紅黃綠燈分級系統**的課堂原型，讓居家服務督導在虛構個案中練習判斷檢視的優先順序。
+
+### 應用程式開發
+
+- 所有應用程式的開發程式碼、圖片及其他資源都必須放在此儲存庫的 `src/` 資料夾內。
+
+### 開發理念
+
+- 優先採用簡單的解法，避免過度設計。
+- 撰寫清楚、容易理解的程式碼。
+- 開發時考量長期維護。
 
 ### 每次完成一小步
 
