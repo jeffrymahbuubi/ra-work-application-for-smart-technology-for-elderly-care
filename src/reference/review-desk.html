@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>個案檢視台｜居家照護課堂原型</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 system-ui, "Microsoft JhengHei", sans-serif; color: #17332e; background: #f2f6f4; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+:focus-visible { outline: 3px solid #e39b35; outline-offset: 2px; }
+header { background: #174e43; color: white; }
+.header-inner { max-width: 1200px; margin: auto; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.brand { font-size: 1.16rem; font-weight: 750; letter-spacing: .02em; }
+.brand span { display: block; font-size: .78rem; font-weight: 400; color: #c9e3da; }
+nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+nav a { color: #e3f1ec; text-decoration: none; padding: .55rem .8rem; border-radius: .5rem; }
+nav a[aria-current="page"] { background: #fff; color: #174e43; font-weight: 700; }
+main { max-width: 1200px; margin: auto; padding: 2rem 1.5rem 4rem; }
+.page-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+.subtle { color: #5a716a; }
+.lead { margin-top: .35rem; }
+.stack { display: grid; gap: 1rem; }
+.panel { background: white; border: 1px solid #d8e5df; border-radius: .85rem; padding: 1.35rem; box-shadow: 0 3px 12px #1643340a; }
+.panel > h2, .panel > h3 { margin-bottom: 1rem; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.field { display: grid; align-content: start; gap: .35rem; font-weight: 650; }
+.field small, .hint { font-weight: 400; color: #5a716a; }
+.full { grid-column: 1 / -1; }
+input:not([type=checkbox]), select, textarea { width: 100%; min-width: 0; border: 1px solid #a8beb4; border-radius: .45rem; padding: .65rem .7rem; color: #17332e; background: #fff; }
+textarea { min-height: 6rem; resize: vertical; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 700; margin-bottom: .65rem; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem .8rem; }
+.check { display: flex; gap: .55rem; align-items: baseline; font-weight: 400; }
+.check input { flex: none; accent-color: #1b6a56; }
+.btn { display: inline-block; border: 1px solid #1a6755; border-radius: .5rem; padding: .65rem 1rem; background: #1a6755; color: white; text-decoration: none; font-weight: 700; }
+.btn.secondary { background: white; color: #1a6755; }
+.btn.danger { background: white; color: #a7352c; border-color: #c9675e; }
+.btn.small { padding: .35rem .7rem; font-size: .9rem; min-height: 36px; }
+.actions { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
+.actions button { min-height: 44px; }
+.actions .btn.small { min-height: 36px; }
+.notice { padding: .8rem 1rem; border-radius: .5rem; background: #edf5f0; color: #315a4b; margin-bottom: 1rem; }
+.error { background: #fff1ed; color: #9b321d; }
+[hidden] { display: none !important; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.filter { border: 1px solid #a8beb4; background: white; color: #17332e; border-radius: 2rem; padding: .4rem .85rem; min-height: 40px; display: inline-flex; align-items: center; gap: .4rem; }
+.filter[aria-pressed="true"] { background: #174e43; border-color: #174e43; color: white; font-weight: 700; }
+.filter .dot { width: .7rem; height: .7rem; border-radius: 50%; background: #8a9a94; }
+.filter .dot.red { background: #c7392e; } .filter .dot.yellow { background: #d9a400; } .filter .dot.green { background: #2f8a50; } .filter .dot.incomplete { background: transparent; border: 2px dashed #6c7d76; }
+.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.case-card { display: grid; gap: .6rem; align-content: start; }
+.case-card.red { border-left: 6px solid #c7392e; } .case-card.yellow { border-left: 6px solid #d9a400; } .case-card.green { border-left: 6px solid #2f8a50; } .case-card.incomplete { border-left: 6px dashed #8a9a94; }
+.case-name { border: 0; background: none; color: #125e4c; text-align: left; padding: 0; font-size: 1.15rem; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
+.badge { display: inline-flex; align-items: center; gap: .45rem; width: fit-content; padding: .3rem .65rem; border-radius: 2rem; font-size: .9rem; font-weight: 700; background: #ecf0ee; color: #465a52; }
+.badge::before { content: ""; width: .65rem; height: .65rem; border-radius: 50%; background: currentColor; }
+.badge.incomplete::before { background: transparent; border: 2px dashed currentColor; width: .5rem; height: .5rem; }
+.badge.red { background: #fbe9e6; color: #a7352c; }.badge.yellow { background: #fff3d4; color: #855c00; }.badge.green { background: #e3f3e8; color: #276940; }
+.tag { display: inline-block; font-size: .75rem; font-weight: 700; padding: .1rem .45rem; border-radius: .3rem; background: #e6eef9; color: #2a4f80; vertical-align: middle; margin-left: .35rem; }
+.tag.urgent { background: #fbe9e6; color: #a7352c; }
+.meta { font-size: .9rem; color: #5a716a; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem; align-items: start; }
+dl { margin: 0; display: grid; gap: .75rem; }
+dt { color: #61776e; font-size: .85rem; } dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.record { border-top: 1px solid #dce8e1; padding-top: 1rem; margin-top: 1rem; display: grid; gap: .55rem; }
+.record:first-of-type { border: 0; padding-top: 0; margin-top: 0; }
+.record-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.record-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.photo, .genogram { max-width: 100%; max-height: 300px; border: 1px solid #d7e4dc; border-radius: .4rem; object-fit: contain; }
+canvas { display: block; width: 100%; height: 240px; background: #fff; border: 1px solid #a8beb4; border-radius: .45rem; touch-action: none; }
+.inline-date { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.empty { text-align: center; padding: 3rem 1rem; }
+.empty p { margin: .5rem 0 1rem; }
+details.rules summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+details.rules ol { padding-left: 1.3rem; margin: .8rem 0; }
+details.rules li { margin-bottom: .3rem; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid #dce8e1; }
+.table-wrap { overflow-x: auto; }
+.section-gap { margin-top: 1.5rem; }
+.stack > *, .panel { min-width: 0; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; background: #dcebe5; color: #174e43; display: inline-flex; align-items: center; justify-content: center; font-weight: 750; font-size: 1.3rem; border: 2px solid #fff; box-shadow: 0 0 0 1px #c9dbd3; }
+.avatar.large { width: 120px; height: 120px; font-size: 2.6rem; }
+.avatar.medium { width: 72px; height: 72px; font-size: 1.7rem; }
+.card-person { display: flex; gap: .75rem; align-items: center; }
+.card-person > div { min-width: 0; }
+.detail-title { display: flex; gap: 1rem; align-items: center; margin-top: .4rem; }
+.avatar-row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.map-link { color: #125e4c; font-weight: 650; }
+.threshold-table input { min-width: 4.2rem; padding: .45rem .5rem; }
+.threshold-table td, .threshold-table th { vertical-align: middle; }
+.tag.custom { background: #f3e8fb; color: #6a2f8f; }
+.custom-value { font-weight: 700; color: #6a2f8f; }
+@media (max-width: 680px) { main { padding: 1.35rem 1rem 3rem; } .header-inner { padding: .8rem 1rem; } .form-grid, .detail-grid, .choices { grid-template-columns: 1fr; } .full { grid-column: auto; } .panel { padding: 1rem; } nav a { padding: .5rem; } }
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand">居家照護 · 個案檢視台<span>課堂原型・請使用虛構資料</span></div><nav aria-label="主要導覽"><a href="#ward" data-nav="ward">個案檢視台</a><a href="#new-case" data-nav="case-form">新增個案</a><a href="#new-event" data-nav="event-form">新增事件</a></nav></div></header>
+<main>
+<div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+
+<section id="ward-view">
+  <div class="page-head"><div><p class="meta">HOME CARE / VIRTUAL WARD</p><h1>個案檢視台</h1><p class="subtle lead">查看個案與近期照護紀錄，掌握督導檢視順序。</p></div><div class="actions"><a class="btn secondary" href="#new-event">新增事件</a><a class="btn" href="#new-case">＋ 新增個案</a></div></div>
+  <div class="toolbar">
+    <div class="filters" id="filters" role="group" aria-label="依燈號篩選"></div>
+    <p class="meta">自動排序：紅燈 → 資料不完整 → 黃燈 → 綠燈（同燈號依最新事件時間）</p>
+  </div>
+  <div id="case-list" class="roster"></div>
+  <div id="empty-cases" class="panel empty" hidden><h2>目前沒有個案</h2><p class="subtle">先建立虛構個案，或載入示範個案。</p><div class="actions" style="justify-content:center"><a class="btn" href="#new-case">新增個案</a><button class="btn secondary" type="button" data-action="load-demo">載入示範個案</button></div></div>
+  <div id="empty-filter" class="panel empty" hidden><h2>這個燈號目前沒有個案</h2><p class="subtle">改選「全部」即可看到所有個案。</p></div>
+
+  <details class="panel rules section-gap">
+    <summary>燈號判斷規則（課堂示範）</summary>
+    <div id="rules-body"></div>
+  </details>
+
+  <div class="panel section-gap">
+    <h2>資料備份與示範個案</h2>
+    <p class="hint" style="margin-bottom:1rem">資料只存在這台電腦的瀏覽器裡。建議定期匯出備份。Excel 檔可用 Excel 開啟、修改後再匯入；照片、大頭貼與家系圖太大，放不進 Excel，需要完整備份請用「完整備份（含照片）」。匯入時，系統編號或病歷號相同的資料會被更新，其餘新增，不會刪除現有資料。</p>
+    <div class="actions">
+      <button class="btn" type="button" id="export-xlsx">匯出 Excel</button>
+      <button class="btn secondary" type="button" id="export-json">匯出完整備份（含照片）</button>
+      <button class="btn secondary" type="button" id="import-button">匯入備份（Excel 或完整備份）</button>
+      <input type="file" id="import-file" accept=".xlsx,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+      <button class="btn secondary" type="button" data-action="load-demo">載入示範個案</button>
+    </div>
+  </div>
+</section>
+
+<section id="detail-view" hidden>
+  <div class="page-head"><div><a href="#ward">← 返回個案檢視台</a><h1 id="detail-name"></h1><p id="detail-status"></p></div>
+    <div class="actions"><a id="detail-edit" class="btn secondary" href="#">編輯個案</a><button id="detail-delete" class="btn danger" type="button">刪除個案</button><a id="detail-add-event" class="btn" href="#new-event">＋ 新增事件</a></div></div>
+  <div class="detail-grid"><div id="case-details" class="panel"></div><div class="panel"><h2>近期紀錄</h2><div id="record-list"></div></div></div>
+</section>
+
+<section id="case-form-view" hidden>
+  <div class="page-head"><div><p class="meta">CASE REGISTRATION</p><h1 id="case-form-title">新增個案</h1><p class="subtle lead">建立虛構個案資料，供事件紀錄及檢視台使用。</p></div></div>
+  <form id="case-form" class="stack">
+    <div class="panel"><h2>基本資料</h2><div class="form-grid">
+      <div class="field full"><span>大頭貼</span>
+        <div class="avatar-row">
+          <span id="avatar-preview"></span>
+          <div class="stack" style="gap:.45rem">
+            <input type="file" id="avatar-input" accept="image/*" aria-label="選擇大頭貼照片">
+            <small>可從電腦、手機檔案或相簿選取，手機也可以直接拍照。照片會自動裁成正方形並縮小。</small>
+            <div class="actions"><button class="btn secondary small" type="button" id="avatar-remove" hidden>移除大頭貼</button></div>
+          </div>
+        </div>
+      </div>
+      <label class="field">病人姓名 <input name="name" required maxlength="100"></label>
+      <label class="field">病歷號 <input name="medicalNumber" required maxlength="100"></label>
+      <fieldset class="field"><legend>生日（民國年月日）</legend><div class="inline-date"><label>年<input name="birthYear" type="number" min="1" max="999" required placeholder="民國年"></label><label>月<input name="birthMonth" type="number" min="1" max="12" required placeholder="月"></label><label>日<input name="birthDay" type="number" min="1" max="31" required placeholder="日"></label></div></fieldset>
+      <label class="field">性別 <select name="sex" required><option value="">請選擇</option><option>男</option><option>女</option></select></label>
+      <label class="field">身分證 <input name="identity" required maxlength="30"></label>
+      <label class="field">身分福利別 <select name="welfare" required><option value="">請選擇</option><option>一般戶</option><option>低收</option><option>中低收</option><option>身心障礙</option></select></label>
+      <label class="field full">地址 <input name="address" required maxlength="250"><small><a id="address-map-check" class="map-link" href="#" target="_blank" rel="noopener noreferrer" hidden>在 Google 地圖確認這個地址 ↗</a></small></label>
+    </div></div>
+    <div class="panel"><fieldset><legend>慢性疾病診斷（CCI，可複選）</legend><div class="choices" id="diagnosis-options"></div></fieldset></div>
+    <div class="panel"><fieldset><legend>服務項目（可複選）</legend><div class="choices" id="service-options"></div></fieldset></div>
+    <div class="panel"><h2>聯絡人與備註</h2><div class="form-grid"><label class="field">主要聯絡人姓名 <input name="contactName" maxlength="100"></label><label class="field">主要聯絡人電話 <input name="contactPhone" type="tel" maxlength="40"></label><label class="field full">備註 <textarea name="notes"></textarea></label></div></div>
+    <div class="panel" id="threshold-panel"><h2>生命徵象閾值（本個案）</h2>
+      <p class="hint" style="margin-bottom:.8rem">留白就使用預設值（框內灰字）。只在需要時調整，例如：慢性肺病個案的血氧目標較低、長期服用降心跳藥物的個案平時心跳較慢。閾值為課堂示範，請和專業人員討論後再設定。</p>
+      <p id="threshold-error" class="notice error" role="alert" hidden></p>
+      <div class="table-wrap"><table class="threshold-table"><thead><tr><th scope="col">生命徵象</th><th scope="col">紅燈：低於</th><th scope="col">黃燈：低於</th><th scope="col">黃燈：≥</th><th scope="col">紅燈：≥</th></tr></thead><tbody id="threshold-rows"></tbody></table></div>
+      <label class="field full" style="margin-top:1rem">調整原因 <textarea name="thresholdNote" style="min-height:4rem" placeholder="例如：醫師建議此個案血氧維持 88–92%。"></textarea></label>
+      <div class="actions" style="margin-top:.7rem"><button class="btn secondary" type="button" id="reset-thresholds">全部恢復預設</button></div>
+    </div>
+    <div class="panel"><h2>家系圖</h2><p class="hint">使用滑鼠或觸控繪製，儲存個案時一併保存。</p><canvas id="genogram-canvas" width="1000" height="400" aria-label="家系圖繪圖區"></canvas><div class="actions" style="margin-top:.7rem"><button class="btn secondary" type="button" id="clear-drawing">清除家系圖</button></div></div>
+    <div class="actions"><button class="btn" type="submit" id="case-submit">儲存個案</button><a class="btn secondary" href="#ward" id="case-cancel">返回檢視台</a></div>
+  </form>
+</section>
+
+<section id="event-form-view" hidden>
+  <div class="page-head"><div><p class="meta">CARE INCIDENT</p><h1 id="event-form-title">新增事件</h1><p class="subtle lead">記錄個案的照護情況與生命徵象。</p></div></div>
+  <p id="event-no-cases" class="notice" hidden>請先<a href="#new-case">新增個案</a>，再建立事件紀錄。</p>
+  <form id="event-form" class="stack">
+    <div class="panel"><h2>事件資料</h2><div class="form-grid">
+      <label class="field">病人姓名 <select name="caseId" id="event-case" required></select></label>
+      <label class="field">發生時間 <input name="occurredAt" type="datetime-local" required></label>
+      <label class="field">發生地點 <input name="location" required maxlength="200"></label>
+      <label class="field">是否急迫性 <select name="urgent" required><option value="">請選擇</option><option value="yes">是</option><option value="no">否</option></select><small>選「是」會直接列為紅燈。</small></label>
+      <label class="field">是否通報近期變化 <select name="change"><option value="">尚未填寫</option><option value="yes">是</option><option value="no">否</option></select></label>
+      <label class="field">是否督導優先檢視 <select name="review"><option value="">尚未填寫</option><option value="yes">是</option><option value="no">否</option></select></label>
+    </div></div>
+    <div class="panel"><h2>生命徵象</h2><p class="hint" style="margin-bottom:.8rem">超出示範閾值會自動調整燈號，閾值見檢視台的「燈號判斷規則」。</p><div class="form-grid"><label class="field">心跳（次／分鐘）<input name="pulse" type="number" min="0" step="any" inputmode="decimal"></label><fieldset class="field"><legend>血壓（mmHg）</legend><div class="inline-date" style="grid-template-columns:1fr 1fr"><label>收縮壓<input name="systolic" type="number" min="0" step="any" placeholder="收縮壓"></label><label>舒張壓<input name="diastolic" type="number" min="0" step="any" placeholder="舒張壓"></label></div></fieldset><label class="field">血氧（%）<input name="oxygen" type="number" min="0" max="100" step="any" inputmode="decimal"></label><label class="field">血糖（mg/dL）<input name="glucose" type="number" min="0" step="any" inputmode="decimal"></label></div></div>
+    <div class="panel"><h2>紀錄與照片</h2><div class="form-grid">
+      <label class="field full">事件紀錄 <textarea name="note" required></textarea></label>
+      <div class="field full" id="current-photo" hidden><span>目前照片</span><img class="photo" alt="目前的事件照片" id="current-photo-img"><label class="check"><input type="checkbox" id="remove-photo"><span>移除目前照片</span></label></div>
+      <label class="field full"><span id="photo-label">拍照或選取照片</span> <input name="photo" type="file" accept="image/*" capture="environment"><small>支援的手機可開啟相機，也可選取照片。</small></label>
+      <label class="field">記錄人員姓名 <input name="author" required maxlength="100"></label>
+      <label class="field">職類 <select name="role" required><option value="">請選擇</option><option>居服員</option><option>督導</option><option>護理師</option><option>醫師</option><option>其他</option></select></label>
+    </div></div>
+    <div class="actions"><button class="btn" type="submit" id="event-submit">儲存事件</button><a class="btn secondary" href="#ward" id="event-cancel">返回檢視台</a></div>
+  </form>
+</section>
+<p class="meta" style="margin-top:2rem">課堂示範規則協助督導排序，請核對資料並自行決定追蹤方式。生命徵象閾值為課堂示範，不是臨床標準。緊急狀況依既有通報與應變流程處理。</p>
+</main>
+<script>
+const NO_DIAGNOSIS = '無';
+const diagnoses = [NO_DIAGNOSIS, '心肌梗塞','充血性心衰竭','周邊血管疾病','腦血管疾病','失智症','慢性肺部疾病','結締組織疾病','消化性潰瘍疾病','輕度肝病','糖尿病（無併發症）','糖尿病（有終末器官損傷）','偏癱','中度或重度腎臟疾病','實體腫瘤','白血病','淋巴瘤','中度或重度肝病','轉移性實體腫瘤','愛滋病'];
+const services = ['BA01 基本身體清潔','BA02 基本日常照顧','BA03 測量生命徵象','BA04 協助進食或管灌餵食','BA05 餐食照顧','BA07 協助沐浴及洗頭','BA08 足部照護','BA09 到宅沐浴車服務－第1型','BA09a 到宅沐浴車服務－第2型','BA10 翻身拍背','BA11 肢體關節活動','BA12 協助上（下）樓梯','BA13 陪同外出','BA14 陪同就醫','BA15 家務協助','BA16 代購或代領或代送服務','BA17 協助執行輔助性醫療','BA18 安全看視','BA20 陪伴服務','BA22 巡視服務','BA23 協助洗頭','BA24 協助排泄'];
+const storageKey = 'elderly-care-prototype-v1';
+
+// ===== 燈號規則（課堂示範，可由小組調整） =====
+// 生命徵象閾值：不是臨床標準，只用來示範「異常值會影響燈號」。
+const VITAL_RULES = [
+  { key: 'oxygen',    label: '血氧',   unit: '%',        redBelow: 90, yellowBelow: 95 },
+  { key: 'pulse',     label: '心跳',   unit: ' 次／分',   redBelow: 40, redAtOrAbove: 130, yellowBelow: 50, yellowAtOrAbove: 100 },
+  { key: 'systolic',  label: '收縮壓', unit: ' mmHg',     redBelow: 90, redAtOrAbove: 180, yellowBelow: 100, yellowAtOrAbove: 160 },
+  { key: 'diastolic', label: '舒張壓', unit: ' mmHg',     redAtOrAbove: 120, yellowAtOrAbove: 100 },
+  { key: 'glucose',   label: '血糖',   unit: ' mg/dL',    redBelow: 70, redAtOrAbove: 300, yellowAtOrAbove: 250 },
+];
+// 每項生命徵象有四個界線；個案可個別覆寫，留白就用上面的預設值。
+const BOUNDS = [['redBelow', '紅燈：低於'], ['yellowBelow', '黃燈：低於'], ['yellowAtOrAbove', '黃燈：≥'], ['redAtOrAbove', '紅燈：≥']];
+const STATUS_ORDER = { red: 0, incomplete: 1, yellow: 2, green: 3 };
+const STATUS_LABEL = { red: '紅燈', incomplete: '資料不完整', yellow: '黃燈', green: '綠燈' };
+
+const $ = selector => document.querySelector(selector);
+const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+let data = { cases: [], events: [] };
+let storageAvailable = true;
+let firstVisit = false;
+let currentFilter = 'all';
+let messageShownAt = 0;
+try {
+  const stored = localStorage.getItem(storageKey);
+  if (stored) {
+    const parsed = JSON.parse(stored);
+    if (!Array.isArray(parsed.cases) || !Array.isArray(parsed.events)) throw new Error('Invalid data');
+    data = parsed;
+  } else {
+    firstVisit = true;
+  }
+} catch (error) {
+  storageAvailable = false;
+  showMessage('無法讀取瀏覽器儲存資料。請檢查瀏覽器設定，避免覆蓋既有資料。', true);
+}
+function showMessage(text, isError = false) {
+  const message = $('#message');
+  message.textContent = text;
+  message.classList.toggle('error', isError);
+  message.hidden = false;
+  messageShownAt = Date.now();
+}
+function save(next) {
+  if (!storageAvailable) { showMessage('瀏覽器儲存功能無法使用，資料尚未儲存。', true); return false; }
+  try { localStorage.setItem(storageKey, JSON.stringify(next)); data = next; return true; }
+  catch (error) { showMessage('儲存失敗，可能是瀏覽器空間不足。請縮小照片後再試。', true); return false; }
+}
+function optionChecks(target, name, choices) {
+  $(target).innerHTML = choices.map(choice => '<label class="check"><input type="checkbox" name="' + name + '" value="' + escapeText(choice) + '"><span>' + escapeText(choice) + '</span></label>').join('');
+}
+optionChecks('#diagnosis-options', 'diagnoses', diagnoses);
+// 有其他診斷時就去掉「無」（例如從 Excel 匯入「無、失智症」）。
+function normalizeDiagnoses(list) { return list.length > 1 ? list.filter(item => item !== NO_DIAGNOSIS) : list; }
+// 「無」和其他診斷不能同時勾選：勾「無」會取消其他項，勾其他項會取消「無」。
+$('#diagnosis-options').addEventListener('change', event => {
+  const box = event.target;
+  if (box.name !== 'diagnoses' || !box.checked) return;
+  document.querySelectorAll('#diagnosis-options input[name="diagnoses"]').forEach(other => {
+    if (other !== box && (box.value === NO_DIAGNOSIS || other.value === NO_DIAGNOSIS)) other.checked = false;
+  });
+});
+optionChecks('#service-options', 'services', services);
+function uid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function localISO(date) { return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes()); }
+
+// ===== 燈號判斷 =====
+const isNumber = value => value !== '' && value != null && Number.isFinite(Number(value));
+// 個案實際使用的閾值：個別設定優先，沒設定的界線用預設值。
+function effectiveRules(person) {
+  const custom = person?.thresholds || {};
+  return VITAL_RULES.map(rule => {
+    const own = custom[rule.key] || {};
+    const merged = { ...rule, custom: {} };
+    for (const [bound] of BOUNDS) if (isNumber(own[bound])) { merged[bound] = Number(own[bound]); merged.custom[bound] = true; }
+    return merged;
+  });
+}
+function hasCustomThresholds(person) { return Object.values(person?.thresholds || {}).some(own => own && Object.keys(own).length); }
+function vitalFindings(event, rules = VITAL_RULES) {
+  const red = [], yellow = [];
+  for (const rule of rules) {
+    const raw = event[rule.key];
+    if (!isNumber(raw)) continue;
+    const value = Number(raw);
+    const text = rule.label + ' ' + value + rule.unit;
+    const why = (bound, sign) => text + '（' + sign + ' ' + rule[bound] + (rule.custom?.[bound] ? '，個別閾值' : '') + '）';
+    if (rule.redBelow != null && value < rule.redBelow) red.push(why('redBelow', '低於'));
+    else if (rule.redAtOrAbove != null && value >= rule.redAtOrAbove) red.push(why('redAtOrAbove', '≥'));
+    else if (rule.yellowBelow != null && value < rule.yellowBelow) yellow.push(why('yellowBelow', '低於'));
+    else if (rule.yellowAtOrAbove != null && value >= rule.yellowAtOrAbove) yellow.push(why('yellowAtOrAbove', '≥'));
+  }
+  return { red, yellow };
+}
+function hasVitals(event) { return VITAL_RULES.some(rule => isNumber(event[rule.key])); }
+// 依序判斷，第一個符合的燈號就是結果。紅燈條件優先，資料缺漏時不會顯示綠燈。
+// 生命徵象用該事件所屬個案的閾值（有個別設定就用個別設定）。
+function checkPriority(event) {
+  const person = data.cases.find(item => item.id === event.caseId);
+  const vitals = vitalFindings(event, effectiveRules(person));
+  const red = [];
+  if (event.review === 'yes') red.push('已請督導優先檢視');
+  if (event.urgent === 'yes') red.push('事件標記為急迫');
+  if (vitals.red.length) red.push('生命徵象明顯異常：' + vitals.red.join('、'));
+  if (red.length) {
+    const also = [];
+    if (event.change === 'yes') also.push('已通報近期變化');
+    if (vitals.yellow.length) also.push(vitals.yellow.join('、'));
+    return { status: 'red', title: '紅燈 · 優先檢視', reason: red.join('；') + '。' + (also.length ? '另有：' + also.join('；') + '。' : '') };
+  }
+
+  const missing = [];
+  if (!event.urgent) missing.push('是否急迫性');
+  if (!event.change) missing.push('是否通報近期變化');
+  if (!event.review) missing.push('是否督導優先檢視');
+  if (missing.length) {
+    const extra = vitals.yellow.length ? '另有生命徵象需留意：' + vitals.yellow.join('、') + '。' : '';
+    return { status: 'incomplete', title: '資料不完整 · 待補資料', reason: '請補填「' + missing.join('」、「') + '」。' + extra };
+  }
+
+  const yellow = [];
+  if (event.change === 'yes') yellow.push('已通報近期變化');
+  if (vitals.yellow.length) yellow.push('生命徵象需留意：' + vitals.yellow.join('、'));
+  if (yellow.length) return { status: 'yellow', title: '黃燈 · 持續觀察', reason: yellow.join('；') + '。' };
+
+  return { status: 'green', title: '綠燈 · 例行檢視', reason: '非急迫、未通報近期變化、未請督導優先檢視；' + (hasVitals(event) ? '生命徵象在' + (hasCustomThresholds(person) ? '個別閾值' : '示範') + '範圍內。' : '本次未記錄生命徵象。') };
+}
+function eventsFor(id) {
+  return data.events.filter(event => event.caseId === id).sort((a,b) => String(b.occurredAt).localeCompare(String(a.occurredAt)) || (b.createdAt || 0) - (a.createdAt || 0));
+}
+function priorityFor(id) {
+  const latest = eventsFor(id)[0];
+  return latest ? checkPriority(latest) : {status:'incomplete', title:'資料不完整 · 待補資料', reason:'尚無事件紀錄，請新增事件。'};
+}
+function badge(priority) { return '<span class="badge ' + priority.status + '">' + escapeText(priority.title) + '</span>'; }
+function demoTag(person) { return (person.isDemo === 'yes' ? '<span class="tag">示範</span>' : '') + (hasCustomThresholds(person) ? '<span class="tag custom">個別閾值</span>' : ''); }
+// 大頭貼：有照片就顯示照片，沒有就顯示姓名第一個字。
+function avatarHtml(person, size = '') {
+  const cls = 'avatar' + (size ? ' ' + size : '');
+  if (person?.avatar) return '<img class="' + cls + '" src="' + escapeText(person.avatar) + '" alt="' + escapeText((person.name || '個案') + '的大頭貼') + '">';
+  return '<span class="' + cls + '" aria-hidden="true">' + escapeText(Array.from(String(person?.name || '').trim())[0] || '？') + '</span>';
+}
+// Google 地圖搜尋連結（點了才會把地址送到 Google）。
+function mapsUrl(address) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(String(address || '').trim()); }
+function formatTime(value) { return String(value || '').replace('T', ' '); }
+
+function renderRules() {
+  const fmt = rule => {
+    const red = [], yellow = [];
+    if (rule.redBelow != null) red.push('低於 ' + rule.redBelow);
+    if (rule.redAtOrAbove != null) red.push('≥ ' + rule.redAtOrAbove);
+    if (rule.yellowBelow != null) yellow.push('低於 ' + rule.yellowBelow);
+    if (rule.yellowAtOrAbove != null) yellow.push('≥ ' + rule.yellowAtOrAbove);
+    return '<tr><th scope="row">' + escapeText(rule.label + '（' + rule.unit.trim() + '）') + '</th><td>' + escapeText(red.join('，或 ') || '—') + '</td><td>' + escapeText(yellow.join('，或 ') || '—') + '</td></tr>';
+  };
+  $('#rules-body').innerHTML = '<p class="hint" style="margin-top:.8rem">每位個案依「最新一筆事件」判斷。由上往下檢查，第一個符合的就是燈號。</p><ol>' +
+    '<li><strong>紅燈</strong>：已請督導優先檢視、事件標記為急迫，或任一項生命徵象達紅燈閾值。</li>' +
+    '<li><strong>資料不完整</strong>：「是否急迫性」「是否通報近期變化」「是否督導優先檢視」任一項未填寫。</li>' +
+    '<li><strong>黃燈</strong>：已通報近期變化，或任一項生命徵象達黃燈閾值。</li>' +
+    '<li><strong>綠燈</strong>：其餘情況。</li></ol>' +
+    '<div class="table-wrap"><table><thead><tr><th scope="col">生命徵象</th><th scope="col">紅燈閾值</th><th scope="col">黃燈閾值</th></tr></thead><tbody>' + VITAL_RULES.map(fmt).join('') + '</tbody></table></div>' +
+    '<p class="hint" style="margin-top:.8rem">上表是<strong>預設閾值</strong>。個別個案可以在「編輯個案 → 生命徵象閾值」另外設定，有個別閾值的個案會顯示「個別閾值」標籤；沒設定的項目仍用預設值。</p>' +
+    '<p class="hint" style="margin-top:.4rem">閾值為課堂示範，不是臨床標準；請小組與專業人員討論後再調整。預設值在程式開頭的 VITAL_RULES。</p>';
+}
+
+// ===== 檢視台 =====
+function sortedCases() {
+  return data.cases.map(person => {
+    const priority = priorityFor(person.id);
+    const latest = eventsFor(person.id)[0];
+    return { person, priority, latest };
+  }).sort((a, b) => STATUS_ORDER[a.priority.status] - STATUS_ORDER[b.priority.status]
+    || String(b.latest?.occurredAt || '').localeCompare(String(a.latest?.occurredAt || ''))
+    || a.person.name.localeCompare(b.person.name, 'zh-Hant'));
+}
+function renderFilters(items) {
+  const counts = { all: items.length, red: 0, incomplete: 0, yellow: 0, green: 0 };
+  items.forEach(item => counts[item.priority.status]++);
+  const options = [['all','全部'], ['red','紅燈'], ['incomplete','資料不完整'], ['yellow','黃燈'], ['green','綠燈']];
+  $('#filters').innerHTML = options.map(([key, label]) => '<button type="button" class="filter" data-filter="' + key + '" aria-pressed="' + (currentFilter === key) + '">' + (key === 'all' ? '' : '<span class="dot ' + key + '" aria-hidden="true"></span>') + escapeText(label) + '（' + counts[key] + '）</button>').join('');
+}
+function renderWard() {
+  const items = sortedCases();
+  renderFilters(items);
+  const visible = currentFilter === 'all' ? items : items.filter(item => item.priority.status === currentFilter);
+  $('#empty-cases').hidden = data.cases.length > 0;
+  $('#empty-filter').hidden = data.cases.length === 0 || visible.length > 0;
+  $('#case-list').innerHTML = visible.map(({ person, priority, latest }) => {
+    const latestLine = latest ? '最新事件 ' + escapeText(formatTime(latest.occurredAt)) + (latest.urgent === 'yes' ? '<span class="tag urgent">急迫</span>' : '') : '尚無事件';
+    const mapLink = person.address ? ' · <a class="map-link" href="' + escapeText(mapsUrl(person.address)) + '" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟' + escapeText(person.name) + '的地址">地圖 ↗</a>' : '';
+    return '<article class="panel case-card ' + priority.status + '">' + badge(priority) + '<div class="card-person">' + avatarHtml(person) + '<div><button class="case-name" type="button" data-case="' + escapeText(person.id) + '">' + escapeText(person.name) + '</button>' + demoTag(person) + '<div class="meta">病歷號 ' + escapeText(person.medicalNumber) + mapLink + '</div></div></div><div class="meta">' + latestLine + '</div><p>' + escapeText(priority.reason) + '</p></article>';
+  }).join('');
+}
+$('#filters').addEventListener('click', event => {
+  const button = event.target.closest('[data-filter]');
+  if (!button) return;
+  currentFilter = button.dataset.filter;
+  renderWard();
+  $('[data-filter="' + currentFilter + '"]').focus();
+});
+
+// ===== 個案詳細頁 =====
+function line(label, value) { return '<div><dt>' + escapeText(label) + '</dt><dd>' + escapeText(value || '未填寫') + '</dd></div>'; }
+function addressLine(address) {
+  if (!String(address || '').trim()) return line('地址', '');
+  return '<div><dt>地址</dt><dd><a class="map-link" href="' + escapeText(mapsUrl(address)) + '" target="_blank" rel="noopener noreferrer">' + escapeText(address) + ' ↗</a><br><span class="meta">點地址會在新分頁開啟 Google 地圖</span></dd></div>';
+}
+function vital(event) {
+  const values = [];
+  const has = key => event[key] !== '' && event[key] != null;
+  if (has('pulse')) values.push('心跳 ' + event.pulse + ' 次／分');
+  if (has('systolic') || has('diastolic')) values.push('血壓 ' + (event.systolic || '—') + '／' + (event.diastolic || '—') + ' mmHg');
+  if (has('oxygen')) values.push('血氧 ' + event.oxygen + '%');
+  if (has('glucose')) values.push('血糖 ' + event.glucose + ' mg/dL');
+  return values.length ? values.join(' · ') : '未填寫';
+}
+function thresholdSummary(person) {
+  const cell = (rule, bound) => rule[bound] == null ? '—' : rule.custom[bound] ? '<span class="custom-value">' + rule[bound] + '（個別）</span>' : String(rule[bound]);
+  return '<h3 style="margin-top:1.2rem">生命徵象閾值</h3><p class="meta" style="margin:.2rem 0 .5rem">' + (hasCustomThresholds(person) ? '紫色為本個案的個別設定，其餘為預設值。' : '目前全部使用預設值。') + '</p>' +
+    '<div class="table-wrap"><table><thead><tr><th scope="col">項目</th>' + BOUNDS.map(([, label]) => '<th scope="col">' + label + '</th>').join('') + '</tr></thead><tbody>' +
+    effectiveRules(person).map(rule => '<tr><th scope="row">' + escapeText(rule.label) + '</th>' + BOUNDS.map(([bound]) => '<td>' + cell(rule, bound) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+    (person.thresholdNote ? '<p class="meta" style="margin-top:.5rem">調整原因：' + escapeText(person.thresholdNote) + '</p>' : '') +
+    '<p style="margin-top:.7rem"><a class="btn secondary small" href="#edit-case/' + encodeURIComponent(person.id) + '?section=thresholds">調整本個案閾值</a></p>';
+}
+let detailCaseId = '';
+function renderDetail(id) {
+  const person = data.cases.find(item => item.id === id);
+  if (!person) { location.hash = '#ward'; return; }
+  detailCaseId = id;
+  const priority = priorityFor(id);
+  $('#detail-name').innerHTML = '<span class="detail-title">' + avatarHtml(person, 'medium') + '<span>' + escapeText(person.name) + demoTag(person) + '</span></span>';
+  $('#detail-status').innerHTML = badge(priority) + ' <span class="meta">' + escapeText(priority.reason) + '</span>';
+  $('#detail-add-event').href = '#new-event?case=' + encodeURIComponent(id);
+  $('#detail-edit').href = '#edit-case/' + encodeURIComponent(id);
+  $('#case-details').innerHTML = '<h2>個案資料</h2><dl>' + line('病歷號', person.medicalNumber) + line('生日', '民國 ' + person.birthYear + ' 年 ' + person.birthMonth + ' 月 ' + person.birthDay + ' 日') + line('性別', person.sex) + line('身分證', person.identity) + line('身分福利別', person.welfare) + addressLine(person.address) + line('慢性疾病診斷', (person.diagnoses || []).join('、')) + line('服務項目', (person.services || []).join('、')) + line('主要聯絡人', [person.contactName,person.contactPhone].filter(Boolean).join(' · ')) + line('備註', person.notes) + '</dl>' + thresholdSummary(person) + (person.genogram ? '<h3 style="margin-top:1rem">家系圖</h3><img class="genogram" alt="個案家系圖" src="' + escapeText(person.genogram) + '">' : '');
+  const records = eventsFor(id);
+  $('#record-list').innerHTML = records.length ? records.map(event => {
+    const p = checkPriority(event);
+    return '<article class="record"><div class="record-head">' + badge(p) + '<div class="actions"><a class="btn secondary small" href="#edit-event/' + encodeURIComponent(event.id) + '">編輯</a><button class="btn danger small" type="button" data-delete-event="' + escapeText(event.id) + '">刪除</button></div></div><h3>' + escapeText(formatTime(event.occurredAt)) + ' · ' + escapeText(event.location) + '</h3><p class="meta">紀錄者 ' + escapeText(event.author) + '（' + escapeText(event.role) + '） · ' + (event.urgent === 'yes' ? '急迫' : event.urgent === 'no' ? '非急迫' : '急迫性未填寫') + '</p><p>' + escapeText(p.reason) + '</p><p><strong>生命徵象</strong> ' + escapeText(vital(event)) + '</p><p class="record-note">' + escapeText(event.note) + '</p>' + (event.photo ? '<img class="photo" alt="事件照片" src="' + escapeText(event.photo) + '">' : '') + '</article>';
+  }).join('') : '<p class="subtle">尚無事件紀錄。</p>';
+}
+$('#detail-delete').addEventListener('click', () => {
+  const person = data.cases.find(item => item.id === detailCaseId);
+  if (!person) return;
+  const count = data.events.filter(event => event.caseId === person.id).length;
+  if (!confirm('確定要刪除「' + person.name + '」及其 ' + count + ' 筆事件紀錄嗎？\n刪除後無法復原，建議先匯出備份。')) return;
+  if (!save({ cases: data.cases.filter(item => item.id !== person.id), events: data.events.filter(event => event.caseId !== person.id) })) return;
+  showMessage('已刪除個案「' + person.name + '」及其 ' + count + ' 筆事件紀錄。');
+  location.hash = '#ward';
+});
+$('#record-list').addEventListener('click', event => {
+  const button = event.target.closest('[data-delete-event]');
+  if (!button) return;
+  const record = data.events.find(item => item.id === button.dataset.deleteEvent);
+  if (!record) return;
+  if (!confirm('確定要刪除 ' + formatTime(record.occurredAt) + ' 的事件紀錄嗎？\n刪除後無法復原。')) return;
+  if (!save({ ...data, events: data.events.filter(item => item.id !== record.id) })) return;
+  showMessage('已刪除事件紀錄。');
+  renderDetail(record.caseId);
+});
+
+// ===== 路由 =====
+let caseFormTarget = null;   // 'new' 或個案 id，用來判斷是否要重設表單
+let eventFormTarget = null;  // 'new' 或事件 id
+function route() {
+  const hash = location.hash.slice(1) || 'ward';
+  const [page, query = ''] = hash.split('?');
+  let param = '';
+  let view = 'ward';
+  try {
+    if (page.startsWith('case/')) { view = 'detail'; param = decodeURIComponent(page.slice(5)); }
+    else if (page.startsWith('edit-case/')) { view = 'case-form'; param = decodeURIComponent(page.slice(10)); }
+    else if (page.startsWith('edit-event/')) { view = 'event-form'; param = decodeURIComponent(page.slice(11)); }
+    else if (page === 'new-case') view = 'case-form';
+    else if (page === 'new-event') view = 'event-form';
+  } catch (error) { location.hash = '#ward'; return; }
+  if (Date.now() - messageShownAt > 800) $('#message').hidden = true;
+  // 離開「編輯」表單但沒儲存時，下次打開要重新載入已儲存的資料；「新增」表單則保留輸入到一半的內容。
+  if (view !== 'case-form' && caseFormTarget !== 'new') caseFormTarget = null;
+  if (view !== 'event-form' && eventFormTarget !== 'new') eventFormTarget = null;
+  ['ward','detail','case-form','event-form'].forEach(name => { $('#' + name + '-view').hidden = name !== view; });
+  document.querySelectorAll('[data-nav]').forEach(link => {
+    const active = view === 'detail' ? 'ward' : (param ? '' : view);
+    if (link.dataset.nav === active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+  });
+  if (view === 'ward') renderWard();
+  if (view === 'detail') renderDetail(param);
+  if (view === 'case-form') prepareCaseForm(param);
+  if (view === 'event-form') prepareEventForm(param, new URLSearchParams(query).get('case'));
+  window.scrollTo(0,0);
+  if (view === 'case-form' && new URLSearchParams(query).get('section') === 'thresholds') $('#threshold-panel').scrollIntoView();
+}
+window.addEventListener('hashchange', route);
+$('#case-list').addEventListener('click', event => { const button = event.target.closest('[data-case]'); if (button) location.hash = 'case/' + encodeURIComponent(button.dataset.case); });
+
+// ===== 家系圖 =====
+const canvas = $('#genogram-canvas');
+const context = canvas.getContext('2d');
+function setPen() { context.lineWidth = 3; context.lineCap = 'round'; context.lineJoin = 'round'; context.strokeStyle = '#17332e'; }
+setPen();
+let drawing = false, hasDrawing = false;
+function clearCanvas() { context.clearRect(0,0,canvas.width,canvas.height); hasDrawing = false; }
+function point(event) { const rect = canvas.getBoundingClientRect(); return {x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}; }
+canvas.addEventListener('pointerdown', event => { drawing = true; hasDrawing = true; canvas.setPointerCapture(event.pointerId); const p = point(event); context.beginPath(); context.moveTo(p.x,p.y); context.lineTo(p.x+.1,p.y+.1); context.stroke(); });
+canvas.addEventListener('pointermove', event => { if (!drawing) return; const p = point(event); context.lineTo(p.x,p.y); context.stroke(); });
+canvas.addEventListener('pointerup', () => { drawing = false; });
+canvas.addEventListener('pointercancel', () => { drawing = false; });
+$('#clear-drawing').addEventListener('click', clearCanvas);
+
+// ===== 新增／編輯個案 =====
+const caseForm = $('#case-form');
+// 閾值輸入框刻意不設 name，避免被 FormData 一起存進個案資料；另外用 readThresholds() 讀取。
+$('#threshold-rows').innerHTML = VITAL_RULES.map(rule => '<tr><th scope="row">' + escapeText(rule.label + '（' + rule.unit.trim() + '）') + '</th>' +
+  BOUNDS.map(([bound, label]) => '<td><input type="number" step="any" min="0"' + (rule.key === 'oxygen' ? ' max="100"' : '') + ' inputmode="decimal" data-vital="' + rule.key + '" data-bound="' + bound + '" placeholder="' + (rule[bound] ?? '—') + '" aria-label="' + escapeText(rule.label + ' ' + label) + '"></td>').join('') + '</tr>').join('');
+// --- 大頭貼：選好照片就先裁成正方形、縮成 320×320，存在 avatarDraft，按「儲存」才寫入 ---
+let avatarDraft = '';
+function renderAvatarPreview() {
+  const name = caseForm.elements.name.value;
+  $('#avatar-preview').innerHTML = avatarHtml({ name, avatar: avatarDraft }, 'large');
+  $('#avatar-remove').hidden = !avatarDraft;
+}
+function readAvatar(file) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) { reject(new Error('Invalid image')); return; }
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Invalid image')); };
+    image.onload = () => {
+      try {
+        const side = Math.min(image.width, image.height), size = Math.min(320, side);
+        const square = document.createElement('canvas');
+        square.width = square.height = size;
+        square.getContext('2d').drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size);
+        resolve(square.toDataURL('image/jpeg', 0.85));
+      } catch (error) { reject(error); }
+      finally { URL.revokeObjectURL(url); }
+    };
+    image.src = url;
+  });
+}
+$('#avatar-input').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try { avatarDraft = await readAvatar(file); renderAvatarPreview(); }
+  catch (error) { showMessage('無法讀取這張照片，請換一張再試。', true); window.scrollTo(0, 0); }
+  finally { event.target.value = ''; }
+});
+$('#avatar-remove').addEventListener('click', () => { avatarDraft = ''; renderAvatarPreview(); });
+caseForm.elements.name.addEventListener('input', () => { if (!avatarDraft) renderAvatarPreview(); });
+function updateAddressCheck() {
+  const address = caseForm.elements.address.value.trim();
+  $('#address-map-check').hidden = !address;
+  $('#address-map-check').href = address ? mapsUrl(address) : '#';
+}
+caseForm.elements.address.addEventListener('input', updateAddressCheck);
+const thresholdInputs = () => [...document.querySelectorAll('#threshold-rows input')];
+$('#reset-thresholds').addEventListener('click', () => { thresholdInputs().forEach(input => { input.value = ''; }); });
+function fillThresholds(person) {
+  thresholdInputs().forEach(input => { input.value = person?.thresholds?.[input.dataset.vital]?.[input.dataset.bound] ?? ''; });
+}
+// 讀取並檢查閾值：回傳 { thresholds } 或 { error }。
+function readThresholds() {
+  const thresholds = {};
+  for (const input of thresholdInputs()) {
+    const text = input.value.trim();
+    if (text === '') continue;
+    const value = Number(text);
+    const rule = VITAL_RULES.find(r => r.key === input.dataset.vital);
+    if (!Number.isFinite(value) || value < 0) return { error: rule.label + '的閾值必須是 0 以上的數字。' };
+    if (rule.key === 'oxygen' && value > 100) return { error: '血氧的閾值不能超過 100%。' };
+    (thresholds[rule.key] ||= {})[input.dataset.bound] = value;
+  }
+  for (const rule of effectiveRules({ thresholds })) {
+    const { label, redBelow, yellowBelow, yellowAtOrAbove, redAtOrAbove } = rule;
+    if (redBelow != null && yellowBelow != null && redBelow > yellowBelow) return { error: label + '：「紅燈：低於」不能高於「黃燈：低於」。' };
+    if (yellowAtOrAbove != null && redAtOrAbove != null && yellowAtOrAbove > redAtOrAbove) return { error: label + '：「黃燈：≥」不能高於「紅燈：≥」。' };
+    const lows = [redBelow, yellowBelow].filter(v => v != null), highs = [yellowAtOrAbove, redAtOrAbove].filter(v => v != null);
+    if (lows.length && highs.length && Math.max(...lows) >= Math.min(...highs)) return { error: label + '：下限（低於）要小於上限（≥），否則所有數值都會亮燈。' };
+  }
+  return { thresholds };
+}
+function prepareCaseForm(id) {
+  const target = id || 'new';
+  const person = id ? data.cases.find(item => item.id === id) : null;
+  if (id && !person) { showMessage('找不到這位個案，可能已被刪除。', true); location.hash = '#ward'; return; }
+  $('#case-form-title').textContent = person ? '編輯個案：' + person.name : '新增個案';
+  $('#case-submit').textContent = person ? '儲存變更' : '儲存個案';
+  $('#case-cancel').href = person ? '#case/' + encodeURIComponent(person.id) : '#ward';
+  $('#case-cancel').textContent = person ? '取消編輯' : '返回檢視台';
+  if (caseFormTarget === target) return; // 同一份表單：保留輸入到一半的內容
+  caseFormTarget = target;
+  caseForm.reset();
+  clearCanvas();
+  $('#threshold-error').hidden = true;
+  avatarDraft = person?.avatar || '';
+  if (person) caseForm.elements.name.value = person.name;
+  renderAvatarPreview();
+  if (!person) { updateAddressCheck(); return; }
+  for (const name of ['name','medicalNumber','birthYear','birthMonth','birthDay','sex','identity','welfare','address','contactName','contactPhone','notes','thresholdNote']) {
+    caseForm.elements[name].value = person[name] ?? '';
+  }
+  fillThresholds(person);
+  updateAddressCheck();
+  caseForm.querySelectorAll('input[name="diagnoses"]').forEach(box => { box.checked = (person.diagnoses || []).includes(box.value); });
+  caseForm.querySelectorAll('input[name="services"]').forEach(box => { box.checked = (person.services || []).includes(box.value); });
+  if (person.genogram) {
+    const image = new Image();
+    image.onload = () => { context.drawImage(image, 0, 0, canvas.width, canvas.height); hasDrawing = true; };
+    image.src = person.genogram;
+  }
+}
+caseForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const fields = new FormData(caseForm);
+  const year = Number(fields.get('birthYear')) + 1911, month = Number(fields.get('birthMonth')), day = Number(fields.get('birthDay'));
+  const birthday = new Date(year, month - 1, day);
+  if (birthday.getFullYear() !== year || birthday.getMonth() !== month - 1 || birthday.getDate() !== day) { showMessage('請輸入有效的民國生日。', true); return; }
+  const editing = caseFormTarget && caseFormTarget !== 'new' ? data.cases.find(item => item.id === caseFormTarget) : null;
+  const person = { ...(editing || {}), ...Object.fromEntries(fields.entries()) };
+  person.name = person.name.trim();
+  person.medicalNumber = person.medicalNumber.trim();
+  if (!person.name || !person.medicalNumber) { showMessage('請填寫病人姓名及病歷號。', true); return; }
+  if (data.cases.some(item => item.medicalNumber === person.medicalNumber && item.id !== editing?.id)) { showMessage('此病歷號已存在，請確認後再儲存。', true); return; }
+  const limits = readThresholds();
+  $('#threshold-error').hidden = !limits.error;
+  if (limits.error) { $('#threshold-error').textContent = '閾值設定有誤：' + limits.error; $('#threshold-panel').scrollIntoView(); return; }
+  person.thresholds = limits.thresholds;
+  person.thresholdNote = String(person.thresholdNote || '').trim();
+  person.id = editing ? editing.id : uid();
+  person.isDemo = editing?.isDemo || 'no';
+  person.diagnoses = normalizeDiagnoses(fields.getAll('diagnoses'));
+  person.services = fields.getAll('services');
+  person.genogram = hasDrawing ? canvas.toDataURL('image/png') : '';
+  person.avatar = avatarDraft;
+  const cases = editing ? data.cases.map(item => item.id === person.id ? person : item) : [...data.cases, person];
+  if (!save({ ...data, cases })) return;
+  caseForm.reset(); clearCanvas(); caseFormTarget = null;
+  showMessage(editing ? '個案資料已更新。' : '個案已儲存。');
+  location.hash = 'case/' + encodeURIComponent(person.id);
+});
+
+// ===== 新增／編輯事件 =====
+const eventForm = $('#event-form');
+function prepareEventForm(id, presetCase) {
+  const record = id ? data.events.find(item => item.id === id) : null;
+  if (id && !record) { showMessage('找不到這筆事件，可能已被刪除。', true); location.hash = '#ward'; return; }
+  const target = id || 'new';
+  const keepSelection = eventFormTarget === target ? $('#event-case').value : '';
+  $('#event-case').innerHTML = '<option value="">請選擇個案</option>' + data.cases.map(person => '<option value="' + escapeText(person.id) + '">' + escapeText(person.name) + '（' + escapeText(person.medicalNumber) + '）</option>').join('');
+  $('#event-no-cases').hidden = data.cases.length > 0;
+  eventForm.hidden = data.cases.length === 0;
+  $('#event-form-title').textContent = record ? '編輯事件' : '新增事件';
+  $('#event-submit').textContent = record ? '儲存變更' : '儲存事件';
+  $('#event-cancel').href = record ? '#case/' + encodeURIComponent(record.caseId) : '#ward';
+  $('#event-cancel').textContent = record ? '取消編輯' : '返回檢視台';
+  $('#photo-label').textContent = record?.photo ? '更換照片（不選則保留目前照片）' : '拍照或選取照片';
+  $('#current-photo').hidden = !record?.photo;
+  $('#remove-photo').checked = false;
+  if (record?.photo) $('#current-photo-img').src = record.photo;
+  if (eventFormTarget !== target) {
+    eventFormTarget = target;
+    eventForm.reset();
+    if (record) {
+      for (const name of ['occurredAt','location','urgent','change','review','pulse','systolic','diastolic','oxygen','glucose','note','author','role']) {
+        eventForm.elements[name].value = record[name] ?? '';
+      }
+    }
+  }
+  // keepSelection 只有在回到同一份表單時才有值；否則用事件原本的個案或網址指定的個案。
+  const selected = record ? (keepSelection || record.caseId) : (presetCase || keepSelection);
+  if (data.cases.some(person => person.id === selected)) $('#event-case').value = selected;
+}
+function readPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.size) { resolve(''); return; }
+    if (!file.type.startsWith('image/')) { reject(new Error('Invalid image')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('Invalid image'));
+      image.onload = () => {
+        try {
+          const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+          const photoCanvas = document.createElement('canvas');
+          photoCanvas.width = Math.max(1, Math.round(image.width * scale));
+          photoCanvas.height = Math.max(1, Math.round(image.height * scale));
+          photoCanvas.getContext('2d').drawImage(image, 0, 0, photoCanvas.width, photoCanvas.height);
+          resolve(photoCanvas.toDataURL('image/jpeg', 0.8));
+        } catch (error) { reject(error); }
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+eventForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('#event-submit'), fields = new FormData(eventForm);
+  if (!data.cases.some(person => person.id === fields.get('caseId'))) { showMessage('請選擇已建立的個案。', true); return; }
+  if (!String(fields.get('author')).trim() || !String(fields.get('note')).trim() || !String(fields.get('location')).trim()) { showMessage('請填寫事件地點、紀錄內容及記錄人員姓名。', true); return; }
+  const editing = eventFormTarget && eventFormTarget !== 'new' ? data.events.find(item => item.id === eventFormTarget) : null;
+  button.disabled = true;
+  try {
+    const newPhoto = await readPhoto(fields.get('photo'));
+    const record = { ...(editing || {}), ...Object.fromEntries(fields.entries()) };
+    record.id = editing ? editing.id : uid();
+    record.createdAt = editing ? editing.createdAt : Date.now();
+    if (editing) record.updatedAt = Date.now();
+    record.photo = newPhoto || ($('#remove-photo').checked ? '' : (editing?.photo || ''));
+    const events = editing ? data.events.map(item => item.id === record.id ? record : item) : [...data.events, record];
+    if (!save({ ...data, events })) return;
+    eventForm.reset(); eventFormTarget = null;
+    showMessage(editing ? '事件紀錄已更新。' : '事件已儲存。');
+    location.hash = 'case/' + encodeURIComponent(record.caseId);
+  } catch (error) { showMessage('無法讀取照片，請重新選取後再試。', true); }
+  finally { button.disabled = false; }
+});
+
+// ===== 示範個案（全部為虛構資料） =====
+function demoData() {
+  const now = Date.now();
+  const at = hoursAgo => localISO(new Date(now - hoursAgo * 3600000));
+  const person = (id, fields) => ({ id, isDemo: 'yes', genogram: '', contactName: '', contactPhone: '', notes: '', thresholds: {}, thresholdNote: '', ...fields });
+  const event = (id, caseId, hoursAgo, fields) => ({ id, caseId, occurredAt: at(hoursAgo), createdAt: now - hoursAgo * 3600000, photo: '', pulse: '', systolic: '', diastolic: '', oxygen: '', glucose: '', ...fields });
+  const cases = [
+    person('demo-case-1', { name: '陳美玉', medicalNumber: 'DEMO-001', birthYear: '27', birthMonth: '3', birthDay: '12', sex: '女', identity: 'DEMO-ID-001', welfare: '中低收', address: '虛構市示範區練習路 1 號（虛構）', diagnoses: ['充血性心衰竭','慢性肺部疾病'], services: ['BA01 基本身體清潔','BA03 測量生命徵象','BA07 協助沐浴及洗頭','BA15 家務協助'], contactName: '陳大明（兒子，虛構）', contactPhone: '0900-000-001', notes: '獨居，兒子每週探視一次。（示範資料）' }),
+    person('demo-case-2', { name: '王秀蘭', medicalNumber: 'DEMO-002', birthYear: '31', birthMonth: '8', birthDay: '5', sex: '女', identity: 'DEMO-ID-002', welfare: '一般戶', address: '虛構市示範區練習路 2 號（虛構）', diagnoses: ['失智症','周邊血管疾病'], services: ['BA02 基本日常照顧','BA07 協助沐浴及洗頭','BA18 安全看視'], contactName: '王小芬（女兒，虛構）', contactPhone: '0900-000-002', notes: '輕度失智，夜間偶有起床徘徊。（示範資料）' }),
+    person('demo-case-3', { name: '黃玉珠', medicalNumber: 'DEMO-003', birthYear: '33', birthMonth: '11', birthDay: '20', sex: '女', identity: 'DEMO-ID-003', welfare: '身心障礙', address: '虛構市示範區練習路 3 號（虛構）', diagnoses: ['腦血管疾病','偏癱'], services: ['BA10 翻身拍背','BA11 肢體關節活動','BA24 協助排泄'], contactName: '黃志偉（兒子，虛構）', contactPhone: '0900-000-003', notes: '左側偏癱，需協助翻身。（示範資料）' }),
+    person('demo-case-4', { name: '張志明', medicalNumber: 'DEMO-004', birthYear: '35', birthMonth: '6', birthDay: '1', sex: '男', identity: 'DEMO-ID-004', welfare: '低收', address: '虛構市示範區練習路 4 號（虛構）', diagnoses: ['糖尿病（無併發症）','中度或重度腎臟疾病'], services: ['BA03 測量生命徵象','BA05 餐食照顧','BA14 陪同就醫'], contactName: '張美華（配偶，虛構）', contactPhone: '0900-000-004', notes: '與配偶同住，飲食需控制醣類。（示範資料）' }),
+    person('demo-case-5', { name: '李文雄', medicalNumber: 'DEMO-005', birthYear: '30', birthMonth: '1', birthDay: '28', sex: '男', identity: 'DEMO-ID-005', welfare: '一般戶', address: '虛構市示範區練習路 5 號（虛構）', diagnoses: ['消化性潰瘍疾病'], services: ['BA13 陪同外出','BA20 陪伴服務','BA22 巡視服務'], contactName: '李佳玲（孫女，虛構）', contactPhone: '0900-000-005', notes: '生活大致可自理，喜歡散步。（示範資料）',
+      thresholds: { pulse: { yellowBelow: 45 } }, thresholdNote: '長期服用降心跳藥物，平時心跳約 48–55 次／分，醫師建議心跳黃燈下限調為 45。（示範資料）' }),
+  ];
+  const events = [
+    // 紅燈：血氧過低
+    event('demo-event-1a', 'demo-case-1', 72, { location: '個案住家客廳', urgent: 'no', change: 'yes', review: 'no', pulse: '92', systolic: '138', diastolic: '82', oxygen: '94', glucose: '', note: '活動後較喘，休息後改善。已提醒家屬留意。', author: '林居服員', role: '居服員' }),
+    event('demo-event-1b', 'demo-case-1', 2, { location: '個案住家臥室', urgent: 'no', change: 'yes', review: 'no', pulse: '112', systolic: '142', diastolic: '86', oxygen: '88', glucose: '', note: '到宅時個案說話較喘，嘴唇顏色偏暗。已協助半坐臥休息並通知督導。', author: '林居服員', role: '居服員' }),
+    // 紅燈：急迫事件（跌倒）
+    event('demo-event-2a', 'demo-case-2', 5, { location: '個案住家浴室', urgent: 'yes', change: 'yes', review: 'no', pulse: '96', systolic: '150', diastolic: '88', oxygen: '96', glucose: '', note: '早上於浴室滑倒，右側髖部疼痛無法站立。已依流程聯絡家屬與緊急救護。', author: '吳居服員', role: '居服員' }),
+    // 資料不完整：近期變化未填
+    event('demo-event-3a', 'demo-case-3', 20, { location: '個案住家臥室', urgent: 'no', change: '', review: 'no', pulse: '78', systolic: '126', diastolic: '76', oxygen: '97', glucose: '', note: '完成翻身與關節活動。家屬提到最近較少說話，是否算近期變化待督導確認。', author: '周居服員', role: '居服員' }),
+    // 黃燈：通報近期變化＋血糖偏高
+    event('demo-event-4a', 'demo-case-4', 30, { location: '個案住家餐廳', urgent: 'no', change: 'yes', review: 'no', pulse: '84', systolic: '134', diastolic: '80', oxygen: '97', glucose: '268', note: '近三天食慾變差，午餐只吃半碗；配偶表示夜間頻尿。', author: '許居服員', role: '居服員' }),
+    // 綠燈：狀況穩定
+    event('demo-event-5a', 'demo-case-5', 120, { location: '社區公園', urgent: 'no', change: 'no', review: 'no', pulse: '52', systolic: '124', diastolic: '74', oxygen: '98', glucose: '', note: '陪同散步 30 分鐘，步態穩定。', author: '鄭居服員', role: '居服員' }),
+    event('demo-event-5b', 'demo-case-5', 26, { location: '個案住家', urgent: 'no', change: 'no', review: 'no', pulse: '48', systolic: '122', diastolic: '76', oxygen: '98', glucose: '', note: '精神好，完成陪伴與居家巡視，無不適主訴。心跳 48，與平時相近。', author: '鄭居服員', role: '居服員' }),
+  ];
+  return { cases, events };
+}
+function loadDemo(silent = false) {
+  const demo = demoData();
+  const newCases = demo.cases.filter(person => !data.cases.some(item => item.id === person.id || item.medicalNumber === person.medicalNumber));
+  if (!newCases.length) { if (!silent) showMessage('示範個案已經都在檢視台上了。'); return; }
+  const ids = new Set(newCases.map(person => person.id));
+  const newEvents = demo.events.filter(event => ids.has(event.caseId) && !data.events.some(item => item.id === event.id));
+  if (!save({ cases: [...data.cases, ...newCases], events: [...data.events, ...newEvents] })) return;
+  showMessage('已載入 ' + newCases.length + ' 位示範個案（全部為虛構資料）。');
+  currentFilter = 'all';
+  if (location.hash === '' || location.hash === '#ward') route(); else location.hash = '#ward';
+}
+document.addEventListener('click', event => { if (event.target.closest('[data-action="load-demo"]')) loadDemo(); });
+
+// ===== Excel（.xlsx）與完整備份 =====
+const YES_NO = { yes: '是', no: '否' };
+function fromYesNo(value) {
+  const s = String(value ?? '').trim().toLowerCase();
+  if (['是','yes','y','true','1'].includes(s)) return 'yes';
+  if (['否','no','n','false','0'].includes(s)) return 'no';
+  return '';
+}
+const splitList = value => String(value ?? '').split(/[、,，;；\n]/).map(item => item.trim()).filter(Boolean);
+const numText = value => { const s = String(value ?? '').trim(); return s !== '' && Number.isFinite(Number(s)) ? String(Number(s)) : ''; };
+const numCell = value => { const s = String(value ?? '').trim(); return s !== '' && Number.isFinite(Number(s)) ? Number(s) : ''; };
+const CASE_COLUMNS = [
+  ['id', '系統編號（請勿修改）', p => p.id, v => String(v).trim()],
+  ['name', '病人姓名', p => p.name, v => String(v).trim()],
+  ['medicalNumber', '病歷號', p => p.medicalNumber, v => String(v).trim()],
+  ['birthYear', '生日－民國年', p => numCell(p.birthYear), numText],
+  ['birthMonth', '生日－月', p => numCell(p.birthMonth), numText],
+  ['birthDay', '生日－日', p => numCell(p.birthDay), numText],
+  ['sex', '性別', p => p.sex, v => String(v).trim()],
+  ['identity', '身分證', p => p.identity, v => String(v).trim()],
+  ['welfare', '身分福利別', p => p.welfare, v => String(v).trim()],
+  ['address', '地址', p => p.address, v => String(v).trim()],
+  ['diagnoses', '慢性疾病診斷（以、分隔）', p => (p.diagnoses || []).join('、'), splitList],
+  ['services', '服務項目（以、分隔）', p => (p.services || []).join('、'), splitList],
+  ['contactName', '主要聯絡人姓名', p => p.contactName, v => String(v).trim()],
+  ['contactPhone', '主要聯絡人電話', p => p.contactPhone, v => String(v).trim()],
+  ['notes', '備註', p => p.notes, v => String(v)],
+  ['thresholdNote', '閾值調整原因', p => p.thresholdNote, v => String(v).trim()],
+  ['isDemo', '示範個案', p => p.isDemo === 'yes' ? '是' : '否', v => fromYesNo(v) === 'yes' ? 'yes' : 'no'],
+  [null, '有家系圖（僅供參考）', p => p.genogram ? '有' : '無', null],
+  [null, '有大頭貼（僅供參考）', p => p.avatar ? '有' : '無', null],
+];
+const EVENT_COLUMNS = [
+  ['id', '系統編號（請勿修改）', e => e.id, v => String(v).trim()],
+  ['caseId', '個案系統編號', e => e.caseId, v => String(v).trim()],
+  ['caseMedicalNumber', '病歷號', e => data.cases.find(p => p.id === e.caseId)?.medicalNumber || '', v => String(v).trim()],
+  [null, '病人姓名（僅供參考）', e => data.cases.find(p => p.id === e.caseId)?.name || '', null],
+  ['occurredAt', '發生時間（YYYY-MM-DD HH:MM）', e => formatTime(e.occurredAt), normalizeDateTime],
+  ['location', '發生地點', e => e.location, v => String(v).trim()],
+  ['urgent', '是否急迫性（是／否）', e => YES_NO[e.urgent] || '', fromYesNo],
+  ['change', '是否通報近期變化（是／否）', e => YES_NO[e.change] || '', fromYesNo],
+  ['review', '是否督導優先檢視（是／否）', e => YES_NO[e.review] || '', fromYesNo],
+  ['pulse', '心跳（次／分）', e => numCell(e.pulse), numText],
+  ['systolic', '收縮壓（mmHg）', e => numCell(e.systolic), numText],
+  ['diastolic', '舒張壓（mmHg）', e => numCell(e.diastolic), numText],
+  ['oxygen', '血氧（%）', e => numCell(e.oxygen), numText],
+  ['glucose', '血糖（mg/dL）', e => numCell(e.glucose), numText],
+  ['note', '事件紀錄', e => e.note, v => String(v)],
+  ['author', '記錄人員姓名', e => e.author, v => String(v).trim()],
+  ['role', '職類', e => e.role, v => String(v).trim()],
+  ['createdAt', '建立時間戳記（請勿修改）', e => e.createdAt || '', v => Number(v) || 0],
+  [null, '有照片（僅供參考）', e => e.photo ? '有' : '無', null],
+  [null, '燈號（匯出時計算，僅供參考）', e => STATUS_LABEL[checkPriority(e).status], null],
+];
+// 「個別閾值」工作表：每位個案、每項有個別設定的生命徵象一列。
+const THRESHOLD_HEADER = ['個案系統編號（請勿修改）', '病歷號', '病人姓名（僅供參考）', '生命徵象', ...BOUNDS.map(([, label]) => label)];
+function thresholdSheetRows() {
+  const rows = [THRESHOLD_HEADER];
+  for (const person of data.cases) {
+    for (const rule of VITAL_RULES) {
+      const own = person.thresholds?.[rule.key];
+      if (!own || !Object.keys(own).length) continue;
+      rows.push([person.id, person.medicalNumber, person.name, rule.label, ...BOUNDS.map(([bound]) => isNumber(own[bound]) ? Number(own[bound]) : '')]);
+    }
+  }
+  return rows;
+}
+function parseThresholdSheet(rows) {
+  if (!rows) return null; // 舊版匯出檔沒有這個工作表：匯入時保留現有的個別閾值
+  const header = (rows[0] || []).map(h => String(h).trim());
+  const col = name => header.indexOf(name);
+  return rows.slice(1).filter(row => row.some(v => String(v).trim() !== '')).map(row => {
+    const rule = VITAL_RULES.find(r => r.label === String(row[col('生命徵象')] ?? '').trim());
+    const bounds = {};
+    BOUNDS.forEach(([bound, label]) => { const v = row[col(label)]; if (col(label) >= 0 && isNumber(v)) bounds[bound] = Number(v); });
+    return { caseId: String(row[col(THRESHOLD_HEADER[0])] ?? '').trim(), medicalNumber: String(row[col('病歷號')] ?? '').trim(), key: rule?.key, bounds };
+  }).filter(item => item.key);
+}
+function normalizeDateTime(value) {
+  const s = String(value ?? '').trim();
+  if (/^\d+(\.\d+)?$/.test(s)) { // Excel 日期序號
+    const date = new Date(Math.round((Number(s) - 25569) * 86400000));
+    return date.getUTCFullYear() + '-' + pad(date.getUTCMonth() + 1) + '-' + pad(date.getUTCDate()) + 'T' + pad(date.getUTCHours()) + ':' + pad(date.getUTCMinutes());
+  }
+  const m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  if (!m) return '';
+  return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]) + 'T' + pad(m[4] || 0) + ':' + pad(m[5] || 0);
+}
+
+// --- 產生 .xlsx（不需外部程式庫） ---
+const CRC_TABLE = (() => { const table = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; } return table; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files, type) {
+  const encoder = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = encoder.encode(file.name), body = encoder.encode(file.data), crc = crc32(body);
+    const local = new Uint8Array(30 + name.length), lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true); lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true); lv.setUint16(12, 0x21, true); lv.setUint32(14, crc, true); lv.setUint32(18, body.length, true);
+    lv.setUint32(22, body.length, true); lv.setUint16(26, name.length, true); lv.setUint16(28, 0, true); local.set(name, 30);
+    const entry = new Uint8Array(46 + name.length), cv = new DataView(entry.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true); cv.setUint16(12, 0, true); cv.setUint16(14, 0x21, true); cv.setUint32(16, crc, true);
+    cv.setUint32(20, body.length, true); cv.setUint32(24, body.length, true); cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true); entry.set(name, 46);
+    parts.push(local, body); central.push(entry);
+    offset += local.length + body.length;
+  }
+  const size = central.reduce((sum, entry) => sum + entry.length, 0);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, size, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], { type });
+}
+const xmlEscape = value => String(value ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function columnName(index) { let name = ''; for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + (n - 1) % 26) + name; return name; }
+function sheetXml(rows, widths) {
+  const cols = '<cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>';
+  const body = rows.map((row, r) => '<row r="' + (r + 1) + '">' + row.map((value, c) => {
+    const ref = columnName(c) + (r + 1), style = r === 0 ? ' s="1"' : '';
+    if (typeof value === 'number' && Number.isFinite(value)) return '<c r="' + ref + '"' + style + '><v>' + value + '</v></c>';
+    return '<c r="' + ref + '" t="inlineStr"' + style + '><is><t xml:space="preserve">' + xmlEscape(String(value ?? '').slice(0, 32000)) + '</t></is></c>';
+  }).join('') + '</row>').join('');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + cols + '<sheetData>' + body + '</sheetData></worksheet>';
+}
+function buildXlsx() {
+  const caseRows = [CASE_COLUMNS.map(c => c[1]), ...data.cases.map(p => CASE_COLUMNS.map(c => c[2](p) ?? ''))];
+  const eventRows = [EVENT_COLUMNS.map(c => c[1]), ...[...data.events].sort((a, b) => String(a.occurredAt).localeCompare(String(b.occurredAt))).map(e => EVENT_COLUMNS.map(c => c[2](e) ?? ''))];
+  const guideRows = [['說明'],
+    ['這是「居家照護 · 個案檢視台」課堂原型的備份檔，內容應全部為虛構資料。'],
+    ['「個案」與「事件」兩個工作表可以在 Excel 修改後，再從檢視台的「匯入備份」匯入。'],
+    ['匯入規則：系統編號或病歷號相同的資料會被更新，其餘新增；匯入不會刪除檢視台上現有的資料。'],
+    ['新增資料時，「系統編號」可以留白。事件只要填「病歷號」，就會對應到該個案。'],
+    ['「是否急迫性」「是否通報近期變化」「是否督導優先檢視」請填「是」或「否」；留白會被視為未填寫。'],
+    ['發生時間請用 YYYY-MM-DD HH:MM 格式，例如 2026-12-08 09:30。'],
+    ['「個別閾值」工作表列出各個案自訂的生命徵象閾值，一項生命徵象一列；留白的欄位代表使用預設值。刪掉某一列，匯入後該項就恢復預設。'],
+    ['照片、大頭貼與家系圖無法放進 Excel，匯入時會保留檢視台上原有的照片、大頭貼與家系圖。需要連照片一起備份，請用「完整備份（含照片）」。'],
+    ['標示「僅供參考」的欄位在匯入時會被忽略。'],
+    ['匯出時間：' + formatTime(localISO(new Date()))]];
+  const files = [
+    { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet4.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+    { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="個案" sheetId="1" r:id="rId1"/><sheet name="事件" sheetId="2" r:id="rId2"/><sheet name="個別閾值" sheetId="4" r:id="rId5"/><sheet name="說明" sheetId="3" r:id="rId3"/></sheets></workbook>' },
+    { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet4.xml"/></Relationships>' },
+    { name: 'xl/styles.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="11"/><name val="Microsoft JhengHei"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' },
+    { name: 'xl/worksheets/sheet1.xml', data: sheetXml(caseRows, CASE_COLUMNS.map(c => c[0] === 'notes' || c[0] === 'address' || c[0] === 'diagnoses' || c[0] === 'services' ? 36 : 16)) },
+    { name: 'xl/worksheets/sheet2.xml', data: sheetXml(eventRows, EVENT_COLUMNS.map(c => c[0] === 'note' ? 48 : c[0] === 'occurredAt' ? 22 : 16)) },
+    { name: 'xl/worksheets/sheet3.xml', data: sheetXml(guideRows, [110]) },
+    { name: 'xl/worksheets/sheet4.xml', data: sheetXml(thresholdSheetRows(), [24, 14, 16, 12, 12, 12, 12, 12]) },
+  ];
+  return zipStore(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function stamp() { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()); }
+$('#export-xlsx').addEventListener('click', () => {
+  download(buildXlsx(), '個案檢視台備份-' + stamp() + '.xlsx');
+  const media = data.cases.filter(p => p.genogram).length + data.cases.filter(p => p.avatar).length + data.events.filter(e => e.photo).length;
+  showMessage('已匯出 Excel：' + data.cases.length + ' 位個案、' + data.events.length + ' 筆事件。' + (media ? '其中 ' + media + ' 張照片／大頭貼／家系圖沒有放進 Excel，需要時請另外匯出完整備份。' : ''));
+});
+$('#export-json').addEventListener('click', () => {
+  const backup = { app: 'elderly-care-prototype', version: 1, exportedAt: new Date().toISOString(), cases: data.cases, events: data.events };
+  download(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }), '個案檢視台完整備份-' + stamp() + '.json');
+  showMessage('已匯出完整備份（含照片）：' + data.cases.length + ' 位個案、' + data.events.length + ' 筆事件。');
+});
+
+// --- 讀取 .xlsx ---
+async function unzip(buffer) {
+  const view = new DataView(buffer);
+  let end = -1;
+  for (let i = buffer.byteLength - 22; i >= Math.max(0, buffer.byteLength - 65557); i--) { if (view.getUint32(i, true) === 0x06054b50) { end = i; break; } }
+  if (end < 0) throw new Error('這不是有效的 Excel（.xlsx）檔案。');
+  const count = view.getUint16(end + 10, true), decoder = new TextDecoder(), files = {};
+  let p = view.getUint32(end + 16, true);
+  for (let k = 0; k < count; k++) {
+    if (view.getUint32(p, true) !== 0x02014b50) throw new Error('Excel 檔案內容損壞，無法讀取。');
+    const method = view.getUint16(p + 10, true), size = view.getUint32(p + 20, true);
+    const nameLength = view.getUint16(p + 28, true), extraLength = view.getUint16(p + 30, true), commentLength = view.getUint16(p + 32, true);
+    const offset = view.getUint32(p + 42, true);
+    const name = decoder.decode(new Uint8Array(buffer, p + 46, nameLength));
+    const start = offset + 30 + view.getUint16(offset + 26, true) + view.getUint16(offset + 28, true);
+    files[name] = { method, bytes: new Uint8Array(buffer, start, size) };
+    p += 46 + nameLength + extraLength + commentLength;
+  }
+  return files;
+}
+async function zipText(entry) {
+  if (!entry) return null;
+  let bytes = entry.bytes;
+  if (entry.method === 8) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('這個瀏覽器無法讀取 Excel 檔，請改用最新版的 Chrome、Edge 或 Firefox。');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  } else if (entry.method !== 0) throw new Error('不支援這種 Excel 壓縮格式。');
+  return new TextDecoder().decode(bytes);
+}
+function parseXml(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('Excel 檔案內容損壞，無法讀取。');
+  return doc;
+}
+const byTag = (node, tag) => Array.from(node.getElementsByTagNameNS('*', tag));
+function columnIndex(ref) { let n = 0; for (const ch of ref.replace(/\d+/g, '').toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; }
+async function readXlsx(buffer) {
+  const files = await unzip(buffer);
+  const workbookText = await zipText(files['xl/workbook.xml']);
+  const relsText = await zipText(files['xl/_rels/workbook.xml.rels']);
+  if (!workbookText || !relsText) throw new Error('這不是有效的 Excel（.xlsx）檔案。');
+  const rels = {};
+  byTag(parseXml(relsText), 'Relationship').forEach(rel => { rels[rel.getAttribute('Id')] = rel.getAttribute('Target'); });
+  const shared = [];
+  const sharedText = await zipText(files['xl/sharedStrings.xml']);
+  if (sharedText) byTag(parseXml(sharedText), 'si').forEach(si => shared.push(byTag(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('')));
+  const sheets = {};
+  for (const sheet of byTag(parseXml(workbookText), 'sheet')) {
+    const rid = sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sheet.getAttribute('r:id');
+    let target = rels[rid];
+    if (!target) continue;
+    target = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+    const text = await zipText(files[target]);
+    if (!text) continue;
+    const rows = [];
+    byTag(parseXml(text), 'row').forEach((row, fallbackIndex) => {
+      const r = Number(row.getAttribute('r')) - 1;
+      const cells = [];
+      let next = 0;
+      Array.from(row.children).filter(c => c.localName === 'c').forEach(cell => {
+        const ref = cell.getAttribute('r');
+        const index = ref ? columnIndex(ref) : next;
+        const type = cell.getAttribute('t');
+        const v = byTag(cell, 'v')[0]?.textContent ?? '';
+        let value = v;
+        if (type === 's') value = shared[Number(v)] ?? '';
+        else if (type === 'inlineStr') value = byTag(cell, 't').map(t => t.textContent).join('');
+        else if (type === 'b') value = v === '1' ? 'TRUE' : 'FALSE';
+        cells[index] = value;
+        next = index + 1;
+      });
+      rows[Number.isFinite(r) && r >= 0 ? r : fallbackIndex] = Array.from(cells, v => v ?? '');
+    });
+    sheets[sheet.getAttribute('name')] = Array.from(rows, row => row || []);
+  }
+  return sheets;
+}
+function rowsToObjects(rows, columns) {
+  if (!rows || !rows.length) return [];
+  const header = rows[0].map(h => String(h).trim());
+  const map = columns.filter(c => c[0]).map(c => ({ key: c[0], parse: c[3], index: header.indexOf(c[1]) })).filter(c => c.index >= 0);
+  return rows.slice(1).filter(row => row.some(v => String(v).trim() !== '')).map(row => {
+    const item = {};
+    map.forEach(c => { item[c.key] = c.parse(row[c.index] ?? ''); });
+    return item;
+  });
+}
+async function parseBackupFile(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.json')) {
+    const parsed = JSON.parse(await file.text());
+    if (!Array.isArray(parsed.cases) || !Array.isArray(parsed.events)) throw new Error('這不是檢視台的完整備份檔。');
+    return { cases: parsed.cases, events: parsed.events, withMedia: true };
+  }
+  if (name.endsWith('.xlsx')) {
+    const sheets = await readXlsx(await file.arrayBuffer());
+    if (!sheets['個案'] && !sheets['事件']) throw new Error('找不到「個案」或「事件」工作表。請使用本檢視台匯出的 Excel 檔當範本。');
+    return { cases: rowsToObjects(sheets['個案'], CASE_COLUMNS), events: rowsToObjects(sheets['事件'], EVENT_COLUMNS), thresholdRows: parseThresholdSheet(sheets['個別閾值']), withMedia: false };
+  }
+  throw new Error('請選擇 .xlsx 或 .json 檔案。舊版 .xls 請先在 Excel 另存為 .xlsx。');
+}
+function mergeBackup(incoming) {
+  const cases = data.cases.map(p => ({ ...p })), events = data.events.map(e => ({ ...e }));
+  const summary = { casesAdded: 0, casesUpdated: 0, eventsAdded: 0, eventsUpdated: 0, skipped: [] };
+  const idMap = {};
+  incoming.cases.forEach((raw, i) => {
+    const row = '個案第 ' + (i + 2) + ' 列';
+    const name = String(raw.name ?? '').trim(), medicalNumber = String(raw.medicalNumber ?? '').trim();
+    if (!name || !medicalNumber) { summary.skipped.push(row + '：缺少姓名或病歷號'); return; }
+    const existing = cases.find(p => raw.id && p.id === raw.id) || cases.find(p => p.medicalNumber === medicalNumber);
+    if (cases.some(p => p.medicalNumber === medicalNumber && p !== existing)) { summary.skipped.push(row + '：病歷號與其他個案重複'); return; }
+    const person = { ...(existing || {}), ...raw, name, medicalNumber };
+    person.diagnoses = normalizeDiagnoses(Array.isArray(person.diagnoses) ? person.diagnoses : splitList(person.diagnoses));
+    if (!Array.isArray(person.services)) person.services = splitList(person.services);
+    if (!incoming.withMedia) { person.genogram = existing?.genogram || ''; person.avatar = existing?.avatar || ''; }
+    person.avatar = typeof person.avatar === 'string' && person.avatar.startsWith('data:image/') ? person.avatar : '';
+    if (incoming.thresholdRows) { // Excel 有「個別閾值」工作表：以工作表內容為準
+      person.thresholds = {};
+      incoming.thresholdRows.filter(t => (raw.id && t.caseId === raw.id) || (!t.caseId && t.medicalNumber === medicalNumber) || (t.caseId === existing?.id && existing))
+        .forEach(t => { if (Object.keys(t.bounds).length) person.thresholds[t.key] = { ...(person.thresholds[t.key] || {}), ...t.bounds }; });
+    } else if (!person.thresholds || typeof person.thresholds !== 'object') {
+      person.thresholds = existing?.thresholds || {};
+    }
+    person.thresholdNote = String(person.thresholdNote ?? '');
+    person.genogram = person.genogram || '';
+    person.isDemo = person.isDemo === 'yes' ? 'yes' : 'no';
+    if (existing) { person.id = existing.id; cases[cases.indexOf(existing)] = person; summary.casesUpdated++; }
+    else { person.id = raw.id || uid(); cases.push(person); summary.casesAdded++; }
+    if (raw.id) idMap[raw.id] = person.id;
+  });
+  incoming.events.forEach((raw, i) => {
+    const row = '事件第 ' + (i + 2) + ' 列';
+    const caseId = idMap[raw.caseId] || cases.find(p => raw.caseId && p.id === raw.caseId)?.id || cases.find(p => raw.caseMedicalNumber && p.medicalNumber === raw.caseMedicalNumber)?.id;
+    if (!caseId) { summary.skipped.push(row + '：找不到對應的個案（請確認病歷號）'); return; }
+    const occurredAt = normalizeDateTime(raw.occurredAt);
+    if (!occurredAt) { summary.skipped.push(row + '：發生時間格式不正確'); return; }
+    const existing = events.find(e => raw.id && e.id === raw.id);
+    const record = { ...(existing || {}), ...raw, caseId, occurredAt };
+    delete record.caseMedicalNumber;
+    for (const key of ['location','urgent','change','review','pulse','systolic','diastolic','oxygen','glucose','note','author','role']) record[key] = record[key] == null ? '' : String(record[key]);
+    if (!incoming.withMedia) record.photo = existing?.photo || '';
+    record.photo = record.photo || '';
+    record.createdAt = Number(record.createdAt) || existing?.createdAt || Date.now();
+    if (existing) { record.id = existing.id; events[events.indexOf(existing)] = record; summary.eventsUpdated++; }
+    else { record.id = raw.id || uid(); events.push(record); summary.eventsAdded++; }
+  });
+  return { next: { cases, events }, summary };
+}
+$('#import-button').addEventListener('click', () => $('#import-file').click());
+$('#import-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const incoming = await parseBackupFile(file);
+    const { next, summary } = mergeBackup(incoming);
+    const skippedText = summary.skipped.length ? '\n\n將略過 ' + summary.skipped.length + ' 列：\n' + summary.skipped.slice(0, 8).join('\n') + (summary.skipped.length > 8 ? '\n……' : '') : '';
+    if (!summary.casesAdded && !summary.casesUpdated && !summary.eventsAdded && !summary.eventsUpdated) { showMessage('檔案裡沒有可以匯入的資料。' + skippedText.replace(/\n+/g, ' '), true); return; }
+    const ok = confirm('即將匯入「' + file.name + '」：\n個案：新增 ' + summary.casesAdded + ' 位、更新 ' + summary.casesUpdated + ' 位\n事件：新增 ' + summary.eventsAdded + ' 筆、更新 ' + summary.eventsUpdated + ' 筆' + skippedText + '\n\n匯入不會刪除現有資料。確定要匯入嗎？');
+    if (!ok) return;
+    if (!save(next)) return;
+    caseFormTarget = null; eventFormTarget = null;
+    showMessage('匯入完成：新增 ' + summary.casesAdded + ' 位、更新 ' + summary.casesUpdated + ' 位個案；新增 ' + summary.eventsAdded + ' 筆、更新 ' + summary.eventsUpdated + ' 筆事件。' + (summary.skipped.length ? '略過 ' + summary.skipped.length + ' 列有問題的資料。' : ''));
+    if (location.hash === '' || location.hash === '#ward') route(); else location.hash = '#ward';
+  } catch (error) {
+    showMessage('匯入失敗：' + (error instanceof SyntaxError ? '檔案格式不正確。' : error.message), true);
+  }
+});
+
+renderRules();
+if (firstVisit && storageAvailable) loadDemo(true);
+route();
+</script>
+</body>
+</html>
