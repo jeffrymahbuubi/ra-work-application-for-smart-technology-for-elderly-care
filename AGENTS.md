@@ -24,6 +24,12 @@ In Codex, select the listed model when spawning the subagent. In Claude Code, us
 ## App development
 
 - Keep all app development code, images, and other app assets inside this repository's `src/` directory.
+- Open the group's existing [index.html](index.html) and use its layout, styling, and controls when building the app under `src/`. Follow the screen order, actions, and branches in the group's [UI-Flow diagram](README.md#ui-flow). Walk through that diagram in the browser to verify the implementation.
+- Only the teaching assistant may decide or change the technology stack or update `AGENTS.md`. Students and coding agents should direct proposed changes to the teaching assistant.
+- Build the app with plain HTML, CSS, and browser JavaScript. Use Express on Node.js 24 LTS to serve the pages and handle requests from the browser. Use Node's built-in `node:sqlite` to store records in one local SQLite file. Keep the database code under `src/server/`, keep the generated database out of Git, and use fictional records. This setup requires no Docker or database account.
+- On Windows, install [nvm-windows](https://docs.nvm-windows.com/install/installers/). Open a new PowerShell window and run `nvm install 24`, `nvm use 24`, and `node -v`. The last command should print `v24.x.x`.
+- Read the relevant skill in [`.agents/skills/`](.agents/skills/) before working. Use `jwc-css-layout` and `jwc-css-styling` for CSS, and `jwc-animation` when a simple animation is needed. `jwc-course-notes` contains supporting references.
+- Use `fem-javascript` for browser code, `fem-node-api-design` for Express routes and input validation, and `fem-databases` and `kcd-data-modeling-prisma` for planning tables and their relationships. Adapt the examples to this stack. The class uses SQLite directly through `node:sqlite`.
 
 ## Development philosophy
 
@@ -34,7 +40,7 @@ In Codex, select the listed model when spawning the subagent. In Claude Code, us
 ## Build in small steps
 
 - Read [README.md](README.md) for the current scope, sample cases, and expected results. Make the smallest change the student can open and try.
-- For the first version, use a single `index.html` file that opens directly in a browser. Keep the rules easy to find and explain. Add frameworks, accounts, or external AI services only when the group asks for them.
+- Keep the review rules easy to find and explain.
 - Show each result with a text label and a plain-language reason. Use color as a second cue. Use the README’s rule order so an explicit request for prompt review takes priority and missing information never defaults to green.
 - Use fictional cases throughout. Keep the original Word submission intact and local. Keep project files, drafts, and generated assets within this group folder.
 - Treat results as review priorities for a human supervisor. Keep the classroom rules clearly labeled as examples. Leave rule changes and decisions about introducing AI to the group.
@@ -59,6 +65,12 @@ In Codex, select the listed model when spawning the subagent. In Claude Code, us
 ### 應用程式開發
 
 - 所有應用程式的開發程式碼、圖片及其他資源都必須放在此儲存庫的 `src/` 資料夾內。
+- 先開啟小組現有的 [index.html](index.html)，依照其中的版面、樣式及操作元件，在 `src/` 內開發應用程式。畫面順序、操作及分支須遵循小組的 [UI-Flow 流程圖](README.md#ui-flow)。完成後，在瀏覽器依流程圖實際操作，確認結果符合設計。
+- 只有課程助教可以決定或變更技術選型，以及更新 `AGENTS.md`。學生和程式代理若有變更建議，請交由助教決定。
+- 使用原生 HTML、CSS 和瀏覽器 JavaScript 開發介面，以 Node.js 24 LTS 上的 Express 提供網頁並處理瀏覽器請求。用 Node 內建的 `node:sqlite` 把紀錄存到本機的一個 SQLite 檔案。資料庫程式碼放在 `src/server/`，產生的資料庫檔案留在本機，不加入 Git。請使用虛構紀錄。這套環境無須安裝 Docker 或申請資料庫帳號。
+- Windows 請安裝 [nvm-windows](https://docs.nvm-windows.com/install/installers/)。開啟新的 PowerShell 視窗，依序執行 `nvm install 24`、`nvm use 24` 和 `node -v`。最後應顯示 `v24.x.x`。
+- 開始前先讀 [`.agents/skills/`](.agents/skills/) 裡對應的技能。CSS 使用 `jwc-css-layout` 和 `jwc-css-styling`，需要簡單動畫時使用 `jwc-animation`。`jwc-course-notes` 提供補充資料。
+- 瀏覽器程式碼參考 `fem-javascript`，Express 路由及輸入驗證參考 `fem-node-api-design`，資料表與關聯參考 `fem-databases` 和 `kcd-data-modeling-prisma`。依照本專題的技術選型調整範例，透過 `node:sqlite` 直接使用 SQLite。
 
 ### 開發理念
 
@@ -69,7 +81,7 @@ In Codex, select the listed model when spawning the subagent. In Claude Code, us
 ### 每次完成一小步
 
 - 先閱讀 [README.md](README.md#ai-高齡者風險紅黃綠燈分級系統)，了解目前範圍、範例個案與預期結果。每次只做一項學生能開啟並試用的改動。
-- 第一版使用單一 `index.html` 檔案，直接用瀏覽器開啟。讓學生容易找到並解釋判斷規則。等小組提出需求，再加入程式框架、帳號或外部 AI 服務。
+- 讓檢視規則容易找到與解釋。
 - 每項結果都要有文字標籤和易懂的原因，並用顏色輔助辨識。依照 README 的規則順序，有明確的優先檢視請求就先處理，資料缺漏時不可預設為綠燈。
 - 全程使用虛構個案。保留原始 Word 作業，並將它留在本機。專題檔案、草稿和產生的素材都放在第一組資料夾內。
 - 將結果用於協助督導判斷檢視的優先順序。清楚標示課堂規則是示範用，是否修改規則或導入 AI 由小組決定。
