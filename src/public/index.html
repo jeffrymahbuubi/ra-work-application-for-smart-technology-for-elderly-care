@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>個案檢視台｜居家照護課堂原型</title>
+<style>
+:root { color-scheme: light; font: 16px/1.55 system-ui, "Microsoft JhengHei", sans-serif; color: #17332e; background: #f2f6f4; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #e39b35; outline-offset: 2px; }
+header { background: #174e43; color: white; }
+.header-inner { max-width: 1200px; margin: auto; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.brand { font-size: 1.16rem; font-weight: 750; letter-spacing: .02em; }
+.brand span { display: block; font-size: .78rem; font-weight: 400; color: #c9e3da; }
+nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+nav a { color: #e3f1ec; text-decoration: none; padding: .55rem .8rem; border-radius: .5rem; }
+nav a[aria-current="page"] { background: #fff; color: #174e43; font-weight: 700; }
+main { max-width: 1200px; margin: auto; padding: 2rem 1.5rem 4rem; }
+.page-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+.subtle { color: #5a716a; }
+.lead { margin-top: .35rem; }
+.stack { display: grid; gap: 1rem; }
+.panel { background: white; border: 1px solid #d8e5df; border-radius: .85rem; padding: 1.35rem; box-shadow: 0 3px 12px #1643340a; }
+.panel > h2, .panel > h3 { margin-bottom: 1rem; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.field { display: grid; align-content: start; gap: .35rem; font-weight: 650; }
+.field small, .hint { font-weight: 400; color: #5a716a; }
+.full { grid-column: 1 / -1; }
+input:not([type=checkbox]), select, textarea { width: 100%; min-width: 0; border: 1px solid #a8beb4; border-radius: .45rem; padding: .65rem .7rem; color: #17332e; background: #fff; }
+textarea { min-height: 6rem; resize: vertical; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 700; margin-bottom: .65rem; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem .8rem; }
+.check { display: flex; gap: .55rem; align-items: baseline; font-weight: 400; }
+.check input { flex: none; accent-color: #1b6a56; }
+.btn { display: inline-block; border: 1px solid #1a6755; border-radius: .5rem; padding: .65rem 1rem; background: #1a6755; color: white; text-decoration: none; font-weight: 700; }
+.btn.secondary { background: white; color: #1a6755; }
+.actions { display: flex; gap: .65rem; flex-wrap: wrap; }
+.actions button { min-height: 44px; }
+.notice { padding: .8rem 1rem; border-radius: .5rem; background: #edf5f0; color: #315a4b; }
+.error { background: #fff1ed; color: #9b321d; }
+[hidden] { display: none !important; }
+.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.case-card { display: grid; gap: .6rem; }
+.case-name { border: 0; background: none; color: #125e4c; text-align: left; padding: 0; font-size: 1.15rem; font-weight: 750; text-decoration: underline; text-underline-offset: .2em; }
+.badge { display: inline-flex; align-items: center; gap: .45rem; width: fit-content; padding: .3rem .65rem; border-radius: 2rem; font-size: .9rem; font-weight: 700; background: #ecf0ee; color: #465a52; }
+.badge::before { content: ""; width: .65rem; height: .65rem; border-radius: 50%; background: currentColor; }
+.badge.red { background: #fbe9e6; color: #a7352c; }.badge.yellow { background: #fff3d4; color: #855c00; }.badge.green { background: #e3f3e8; color: #276940; }
+.meta { font-size: .9rem; color: #5a716a; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1rem; align-items: start; }
+dl { margin: 0; display: grid; gap: .75rem; }
+dt { color: #61776e; font-size: .85rem; } dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.record { border-top: 1px solid #dce8e1; padding-top: 1rem; margin-top: 1rem; display: grid; gap: .55rem; }
+.record:first-of-type { border: 0; padding-top: 0; margin-top: 0; }
+.record-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.photo, .genogram { max-width: 100%; max-height: 300px; border: 1px solid #d7e4dc; border-radius: .4rem; object-fit: contain; }
+canvas { display: block; width: 100%; height: 240px; background: #fff; border: 1px solid #a8beb4; border-radius: .45rem; touch-action: none; }
+.inline-date { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.empty { text-align: center; padding: 3rem 1rem; }
+.empty p { margin: .5rem 0 1rem; }
+@media (max-width: 680px) { main { padding: 1.35rem 1rem 3rem; } .header-inner { padding: .8rem 1rem; } .form-grid, .detail-grid, .choices { grid-template-columns: 1fr; } .full { grid-column: auto; } .panel { padding: 1rem; } nav a { padding: .5rem; } }
+</style>
+</head>
+<body>
+<header><div class="header-inner"><div class="brand">居家照護 · 個案檢視台<span>課堂原型・請使用虛構資料</span></div><nav aria-label="主要導覽"><a href="/worklist">清單</a><a href="/board">看板</a><a href="/incidents.csv">下載 CSV</a><a href="#ward" data-nav="ward">個案檢視台</a><a href="#new-case" data-nav="new-case">新增個案</a><a href="#new-event" data-nav="new-event">新增事件</a></nav></div></header>
+<main>
+<div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+<section id="ward-view">
+  <div class="page-head"><div><p class="meta">HOME CARE / VIRTUAL WARD</p><h1>個案檢視台</h1><p class="subtle lead">查看個案與近期照護紀錄，掌握督導檢視順序。</p></div><div class="actions"><a class="btn secondary" href="#new-event">新增事件</a><a class="btn" href="#new-case">＋ 新增個案</a></div></div>
+  <div id="case-list" class="roster"></div><div id="empty-cases" class="panel empty" hidden><h2>目前沒有個案</h2><p class="subtle">先建立虛構個案，即可開始新增照護事件。</p><a class="btn" href="#new-case">新增個案</a></div>
+</section>
+<section id="detail-view" hidden><div class="page-head"><div><a href="#ward">← 返回個案檢視台</a><h1 id="detail-name"></h1><p id="detail-status"></p></div><a id="detail-add-event" class="btn" href="#new-event">＋ 新增事件</a></div><div class="detail-grid"><div id="case-details" class="panel"></div><div class="panel"><h2>近期紀錄</h2><div id="record-list"></div></div></div></section>
+<section id="new-case-view" hidden>
+  <div class="page-head"><div><p class="meta">CASE REGISTRATION</p><h1>新增個案</h1><p class="subtle lead">建立虛構個案資料，供事件紀錄及檢視台使用。</p></div></div>
+  <form id="case-form" class="stack">
+    <div class="panel"><h2>基本資料</h2><div class="form-grid">
+      <label class="field">病人姓名 <input name="name" required maxlength="100"></label>
+      <label class="field">病歷號 <input name="medicalNumber" required maxlength="100"></label>
+      <fieldset class="field"><legend>生日（民國年月日）</legend><div class="inline-date"><label>年<input name="birthYear" type="number" min="1" max="999" required placeholder="民國年"></label><label>月<input name="birthMonth" type="number" min="1" max="12" required placeholder="月"></label><label>日<input name="birthDay" type="number" min="1" max="31" required placeholder="日"></label></div></fieldset>
+      <label class="field">性別 <select name="sex" required><option value="">請選擇</option><option>男</option><option>女</option></select></label>
+      <label class="field">身分證 <input name="identity" required maxlength="30"></label>
+      <label class="field">身分福利別 <select name="welfare" required><option value="">請選擇</option><option>一般戶</option><option>低收</option><option>中低收</option><option>身心障礙</option></select></label>
+      <label class="field full">地址 <input name="address" required maxlength="250"></label>
+    </div></div>
+    <div class="panel"><fieldset><legend>慢性疾病診斷（CCI，可複選）</legend><div class="choices" id="diagnosis-options"></div></fieldset></div>
+    <div class="panel"><fieldset><legend>服務項目（可複選）</legend><div class="choices" id="service-options"></div></fieldset></div>
+    <div class="panel"><h2>聯絡人與備註</h2><div class="form-grid"><label class="field">主要聯絡人姓名 <input name="contactName" maxlength="100"></label><label class="field">主要聯絡人電話 <input name="contactPhone" type="tel" maxlength="40"></label><label class="field full">備註 <textarea name="notes"></textarea></label></div></div>
+    <div class="panel"><h2>家系圖</h2><p class="hint">使用滑鼠或觸控繪製，儲存個案時一併保存。</p><canvas id="genogram-canvas" width="1000" height="400" aria-label="家系圖繪圖區"></canvas><div class="actions" style="margin-top:.7rem"><button class="btn secondary" type="button" id="clear-drawing">清除家系圖</button></div></div>
+    <div class="actions"><button class="btn" type="submit">儲存個案</button><a class="btn secondary" href="#ward">返回檢視台</a></div>
+  </form>
+</section>
+<section id="new-event-view" hidden>
+  <div class="page-head"><div><p class="meta">CARE INCIDENT</p><h1>新增事件</h1><p class="subtle lead">記錄個案的照護情況與生命徵象。</p></div></div>
+  <p id="event-no-cases" class="notice" hidden>請先<a href="#new-case">新增個案</a>，再建立事件紀錄。</p>
+  <form id="event-form" class="stack">
+    <div class="panel"><h2>事件資料</h2><div class="form-grid">
+      <label class="field">病人姓名 <select name="caseId" id="event-case" required></select></label>
+      <label class="field">發生時間 <input name="occurredAt" type="datetime-local" required></label>
+      <label class="field">發生地點 <input name="location" required maxlength="200"></label>
+      <label class="field">是否急迫性 <select name="urgent" required><option value="">請選擇</option><option value="yes">是</option><option value="no">否</option></select></label>
+      <label class="field">是否通報近期變化 <select name="change"><option value="">尚未填寫</option><option value="yes">是</option><option value="no">否</option></select></label>
+      <label class="field">是否督導優先檢視 <select name="review"><option value="">尚未填寫</option><option value="yes">是</option><option value="no">否</option></select></label>
+    </div></div>
+    <div class="panel"><h2>生命徵象</h2><div class="form-grid"><label class="field">心跳（次／分鐘）<input name="pulse" type="number" min="0" step="any" inputmode="decimal"></label><fieldset class="field"><legend>血壓（mmHg）</legend><div class="inline-date" style="grid-template-columns:1fr 1fr"><label>收縮壓<input name="systolic" type="number" min="0" step="any" placeholder="收縮壓"></label><label>舒張壓<input name="diastolic" type="number" min="0" step="any" placeholder="舒張壓"></label></div></fieldset><label class="field">血氧（%）<input name="oxygen" type="number" min="0" max="100" step="any" inputmode="decimal"></label><label class="field">血糖（mg/dL）<input name="glucose" type="number" min="0" step="any" inputmode="decimal"></label></div></div>
+    <div class="panel"><h2>紀錄與照片</h2><div class="form-grid"><label class="field full">事件紀錄 <textarea name="note" required></textarea></label><label class="field full">拍照或選取照片 <input name="photo" type="file" accept="image/*" capture="environment"><small>支援的手機可開啟相機，也可選取照片。</small></label><label class="field">記錄人員姓名 <input name="author" required maxlength="100"></label><label class="field">職類 <select name="role" required><option value="">請選擇</option><option>居服員</option><option>督導</option><option>護理師</option><option>醫師</option><option>其他</option></select></label></div></div>
+    <div class="actions"><button class="btn" type="submit">儲存事件</button><a class="btn secondary" href="#ward">返回檢視台</a></div>
+  </form>
+</section>
+<p class="meta" style="margin-top:2rem">課堂示範規則協助督導排序，請核對資料並自行決定追蹤方式。緊急狀況依既有通報與應變流程處理。</p>
+</main>
+<script type="module">
+import { priority } from "/priority.js";
+const diagnoses = ['心肌梗塞','充血性心衰竭','周邊血管疾病','腦血管疾病','失智症','慢性肺部疾病','結締組織疾病','消化性潰瘍疾病','輕度肝病','糖尿病（無併發症）','糖尿病（有終末器官損傷）','偏癱','中度或重度腎臟疾病','實體腫瘤','白血病','淋巴瘤','中度或重度肝病','轉移性實體腫瘤','愛滋病'];
+const services = ['BA01 基本身體清潔','BA02 基本日常照顧','BA03 測量生命徵象','BA04 協助進食或管灌餵食','BA05 餐食照顧','BA07 協助沐浴及洗頭','BA08 足部照護','BA09 到宅沐浴車服務－第1型','BA09a 到宅沐浴車服務－第2型','BA10 翻身拍背','BA11 肢體關節活動','BA12 協助上（下）樓梯','BA13 陪同外出','BA14 陪同就醫','BA15 家務協助','BA16 代購或代領或代送服務','BA17 協助執行輔助性醫療','BA18 安全看視','BA20 陪伴服務','BA22 巡視服務','BA23 協助洗頭','BA24 協助排泄'];
+const $ = selector => document.querySelector(selector);
+const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+let data = { cases: [], events: [] };
+function showMessage(text, isError = false) {
+  const message = $('#message'); message.textContent = text;
+  message.classList.toggle('error', isError); message.hidden = false;
+}
+async function saveRecord(kind, record) {
+  try {
+    const response = await fetch('/api/' + kind, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(record)});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    data = await (await fetch('/api/data')).json();
+    return result;
+  } catch (error) { showMessage('儲存失敗：' + error.message + '。資料仍保留在表單中，請修正後重試。', true); return null; }
+}
+function optionChecks(target, name, choices) {
+  $(target).innerHTML = choices.map(choice => '<label class="check"><input type="checkbox" name="' + name + '" value="' + escapeText(choice) + '"><span>' + escapeText(choice) + '</span></label>').join('');
+}
+optionChecks('#diagnosis-options', 'diagnoses', diagnoses);
+optionChecks('#service-options', 'services', services);
+function uid() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2); }
+function checkPriority(change, review) { return priority({change, review}); }
+function eventsFor(id) {
+  return data.events.filter(event => event.caseId === id).sort((a,b) => b.occurredAt.localeCompare(a.occurredAt) || b.createdAt - a.createdAt);
+}
+function priorityFor(id) {
+  const latest = eventsFor(id)[0];
+  return latest ? checkPriority(latest.change, latest.review) : {status:'incomplete', title:'資料不完整 · 待補資料', reason:'尚無事件紀錄，請新增事件。'};
+}
+function badge(priority) { return '<span class="badge ' + priority.status + '">' + escapeText(priority.title) + '</span>'; }
+function renderWard() {
+  $('#empty-cases').hidden = data.cases.length > 0;
+  $('#case-list').innerHTML = data.cases.map(person => {
+    const priority = priorityFor(person.id);
+    return '<article class="panel case-card">' + badge(priority) + '<button class="case-name" type="button" data-case="' + escapeText(person.id) + '">' + escapeText(person.name) + '</button><div class="meta">病歷號 ' + escapeText(person.medicalNumber) + '</div><p>' + escapeText(priority.reason) + '</p></article>';
+  }).join('');
+}
+function line(label, value) { return '<div><dt>' + escapeText(label) + '</dt><dd>' + escapeText(value || '未填寫') + '</dd></div>'; }
+function vital(event) {
+  const values = [];
+  if (event.pulse !== '') values.push('心跳 ' + event.pulse + ' 次／分');
+  if (event.systolic !== '' || event.diastolic !== '') values.push('血壓 ' + (event.systolic || '—') + '／' + (event.diastolic || '—') + ' mmHg');
+  if (event.oxygen !== '') values.push('血氧 ' + event.oxygen + '%');
+  if (event.glucose !== '') values.push('血糖 ' + event.glucose + ' mg/dL');
+  return values.length ? values.join(' · ') : '未填寫';
+}
+function renderDetail(id) {
+  const person = data.cases.find(item => item.id === id);
+  if (!person) { location.hash = '#ward'; return; }
+  const priority = priorityFor(id);
+  $('#detail-name').textContent = person.name;
+  $('#detail-status').innerHTML = badge(priority) + ' <span class="meta">' + escapeText(priority.reason) + '</span>';
+  $('#detail-add-event').href = '#new-event?case=' + encodeURIComponent(id);
+  $('#case-details').innerHTML = '<h2>個案資料</h2><dl>' + line('病歷號', person.medicalNumber) + line('生日', '民國 ' + person.birthYear + ' 年 ' + person.birthMonth + ' 月 ' + person.birthDay + ' 日') + line('性別', person.sex) + line('身分證', person.identity) + line('身分福利別', person.welfare) + line('地址', person.address) + line('慢性疾病診斷', person.diagnoses.join('、')) + line('服務項目', person.services.join('、')) + line('主要聯絡人', [person.contactName,person.contactPhone].filter(Boolean).join(' · ')) + line('備註', person.notes) + '</dl>' + (person.genogram ? '<h3 style="margin-top:1rem">家系圖</h3><img class="genogram" alt="個案家系圖" src="' + escapeText(person.genogram) + '">' : '');
+  const records = eventsFor(id);
+  $('#record-list').innerHTML = records.length ? records.map(event => {
+    const priority = checkPriority(event.change,event.review);
+    return '<article class="record"><div>' + badge(priority) + '</div><h3>' + escapeText(event.occurredAt.replace('T',' ')) + ' · ' + escapeText(event.location) + '</h3><p class="meta">紀錄者 ' + escapeText(event.author) + '（' + escapeText(event.role) + '） · ' + (event.urgent === 'yes' ? '急迫' : '非急迫') + '</p><p>' + escapeText(priority.reason) + '</p><p><strong>生命徵象</strong> ' + escapeText(vital(event)) + '</p><p class="record-note">' + escapeText(event.note) + '</p>' + (event.photo ? '<img class="photo" alt="事件照片" src="' + escapeText(event.photo) + '">' : '') + '</article>';
+  }).join('') : '<p class="subtle">尚無事件紀錄。</p>';
+}
+function route() {
+  const hash = location.hash.slice(1) || 'ward';
+  const [page, query = ''] = hash.split('?');
+  let detailId = '';
+  try { if (page.startsWith('case/')) detailId = decodeURIComponent(page.slice(5)); } catch (error) { location.hash = '#ward'; return; }
+  const view = detailId ? 'detail' : ['ward','new-case','new-event'].includes(page) ? page : 'ward';
+  ['ward','detail','new-case','new-event'].forEach(name => { $('#' + name + '-view').hidden = name !== view; });
+  document.querySelectorAll('[data-nav]').forEach(link => {
+    if (link.dataset.nav === (view === 'detail' ? 'ward' : view)) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+  });
+  if (view === 'ward') renderWard();
+  if (view === 'detail') renderDetail(detailId);
+  if (view === 'new-event') {
+    const selected = new URLSearchParams(query).get('case') || $('#event-case').value;
+    $('#event-case').innerHTML = '<option value="">請選擇個案</option>' + data.cases.map(person => '<option value="' + escapeText(person.id) + '">' + escapeText(person.name) + '（' + escapeText(person.medicalNumber) + '）</option>').join('');
+    if (data.cases.some(person => person.id === selected)) $('#event-case').value = selected;
+    $('#event-no-cases').hidden = data.cases.length > 0;
+    $('#event-form').hidden = data.cases.length === 0;
+  }
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+$('#case-list').addEventListener('click', event => { const button = event.target.closest('[data-case]'); if (button) location.hash = 'case/' + encodeURIComponent(button.dataset.case); });
+const canvas = $('#genogram-canvas');
+const context = canvas.getContext('2d');
+context.lineWidth = 3; context.lineCap = 'round'; context.lineJoin = 'round'; context.strokeStyle = '#17332e';
+let drawing = false, hasDrawing = false;
+function point(event) { const rect = canvas.getBoundingClientRect(); return {x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height}; }
+canvas.addEventListener('pointerdown', event => { drawing = true; hasDrawing = true; canvas.setPointerCapture(event.pointerId); const p = point(event); context.beginPath(); context.moveTo(p.x,p.y); context.lineTo(p.x+.1,p.y+.1); context.stroke(); });
+canvas.addEventListener('pointermove', event => { if (!drawing) return; const p = point(event); context.lineTo(p.x,p.y); context.stroke(); });
+canvas.addEventListener('pointerup', () => { drawing = false; });
+canvas.addEventListener('pointercancel', () => { drawing = false; });
+$('#clear-drawing').addEventListener('click', () => { context.clearRect(0,0,canvas.width,canvas.height); hasDrawing = false; });
+$('#case-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget, fields = new FormData(form);
+  const year = Number(fields.get('birthYear')) + 1911, month = Number(fields.get('birthMonth')), day = Number(fields.get('birthDay'));
+  const birthday = new Date(year, month - 1, day);
+  if (birthday.getFullYear() !== year || birthday.getMonth() !== month - 1 || birthday.getDate() !== day) { showMessage('請輸入有效的民國生日。', true); return; }
+  const person = Object.fromEntries(fields.entries());
+  person.name = person.name.trim();
+  person.medicalNumber = person.medicalNumber.trim();
+  if (!person.name || !person.medicalNumber) { showMessage('請填寫病人姓名及病歷號。', true); return; }
+  if (data.cases.some(item => item.medicalNumber === person.medicalNumber)) { showMessage('此病歷號已存在，請確認後再儲存。', true); return; }
+  person.id = uid();
+  person.diagnoses = fields.getAll('diagnoses');
+  person.services = fields.getAll('services');
+  person.genogram = hasDrawing ? canvas.toDataURL('image/png') : '';
+  if (!await saveRecord('cases', person)) return;
+  form.reset(); context.clearRect(0,0,canvas.width,canvas.height); hasDrawing = false;
+  showMessage('個案已儲存。');
+  location.hash = 'case/' + encodeURIComponent(person.id);
+});
+function readPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.size) { resolve(''); return; }
+    if (!file.type.startsWith('image/')) { reject(new Error('Invalid image')); return; }
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error);
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('Invalid image'));
+      image.onload = () => {
+        try {
+          const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+          const photoCanvas = document.createElement('canvas');
+          photoCanvas.width = Math.max(1, Math.round(image.width * scale));
+          photoCanvas.height = Math.max(1, Math.round(image.height * scale));
+          photoCanvas.getContext('2d').drawImage(image, 0, 0, photoCanvas.width, photoCanvas.height);
+          resolve(photoCanvas.toDataURL('image/jpeg', 0.8));
+        } catch (error) { reject(error); }
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+$('#event-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget, button = form.querySelector('button[type="submit"]'), fields = new FormData(form);
+  if (!data.cases.some(person => person.id === fields.get('caseId'))) { showMessage('請選擇已建立的個案。', true); return; }
+  if (!String(fields.get('author')).trim() || !String(fields.get('note')).trim() || !String(fields.get('location')).trim()) { showMessage('請填寫事件地點、紀錄內容及記錄人員姓名。', true); return; }
+  button.disabled = true;
+  try {
+    const photo = await readPhoto(fields.get('photo'));
+    const record = Object.fromEntries(fields.entries());
+    record.id = uid(); record.createdAt = Date.now(); record.photo = photo;
+    if (!await saveRecord('events', record)) return;
+    form.reset(); showMessage('事件已儲存。'); location.hash = 'case/' + encodeURIComponent(record.caseId);
+  } catch (error) { showMessage('無法讀取照片，請重新選取後再試。', true); }
+  finally { button.disabled = false; }
+});
+fetch('/api/data').then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(result => { data = result; route(); }).catch(() => showMessage('無法讀取本機資料，請確認伺服器正在執行。', true));
+</script>
+</body>
+</html>
