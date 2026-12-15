@@ -35,6 +35,13 @@ Open the [review desk](http://localhost:3001/) to add fictional cases and incide
 
 上方三個設計預覽顯示固定的虛構範例，不反映表單輸入。The three design previews above show fixed fictional examples and do not reflect form entries.
 
+## 備份與還原 · Backups and restore
+
+檢視台的「匯出完整備份（含照片）」會保存個案、事件、大頭貼、家系圖及照片。Excel 可編輯資料，但不包含圖片；匯入 Excel 更新現有紀錄時會保留原有圖片。要在空資料庫還原圖片，請使用完整 JSON 備份。匯入會依系統編號或病歷號合併，不會刪除其他紀錄；每次匯入的變更資料上限為 100 MB。儲存時若另一個頁面已修改資料，請重新整理再重試。既有備份的閾值欄位可保留，但不會影響燈號，也無法在介面調整。
+
+The full JSON backup includes cases, events, avatars, genograms and photos. Excel is editable but excludes images; importing it preserves images already attached to matching records. Use the full JSON backup to restore images into an empty database. Imports merge by ID or medical number without deleting other records and accept up to 100 MB of changes per import. If another page changes the data, refresh before retrying. Legacy threshold fields can be retained in full backups but do not affect the indicator and cannot be edited in the interface.
+
+
 ## 第一個小步驟 · First small step
 
 在 Codex 輸入並依小組決定調整：
