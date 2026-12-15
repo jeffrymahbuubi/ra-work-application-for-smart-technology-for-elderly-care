@@ -4,6 +4,14 @@
 
 第一組選擇長照提案中的**技術二**。本專題探討臺灣的居家服務督導如何參考個案近期變化、事件通報與服務紀錄，判斷哪些個案需要優先檢視。
 
+## 啟動 ngrok 線上預覽
+
+在 Codex 或 Claude Code 開啟小組的 Git 專案，並使用有小組 GitHub 儲存庫寫入權限的帳號。在對話框貼上這段提示詞。
+
+> 請從 GitHub 的 `main` 分支啟動本儲存庫的 **Classroom preview** GitHub Actions 工作流程。等到執行記錄出現 **Preview ready**，確認 ngrok 連結能開啟，再把網址和預計結束時間給我。
+
+[開啟長照個案檢視台預覽](https://elderly-care-demo.ngrok.app)。連結只在工作流程執行期間有效，包含啟動時間最多 60 分鐘。任何取得連結的人都可開啟，請只使用虛構資料。
+
 ## UI-Flow
 
 開啟 [個案檢視台](index.html)，先新增虛構個案，再選擇個案新增事件。點選個案姓名可查看建檔資料、服務項目與近期事件。
@@ -64,6 +72,14 @@ flowchart TD
 [繁體中文](#ai-高齡者風險紅黃綠燈分級系統)
 
 The first group chose **Technology 2** from its older adult care proposal. The project explores how home care supervisors in Taiwan could use recent changes in a case, reported incidents, and service records to decide which cases to review first.
+
+### Start the live ngrok preview
+
+Open the group repository in Codex or Claude Code and use a GitHub account with write access to the repository. Paste this prompt into the agent chat.
+
+> Start this repository’s **Classroom preview** GitHub Actions workflow from `main`. Wait until the run reports **Preview ready**, verify that the public ngrok link opens, and give me the link and when it will close.
+
+[Open the Elderly Care preview](https://elderly-care-demo.ngrok.app). The link works while the workflow is running, for up to 60 minutes including setup. Anyone with the link can open it. Use fictional data only.
 
 ### UI-Flow (English)
 
